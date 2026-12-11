@@ -1,10 +1,6 @@
-<p align="center">
-  <img src="JENNALZHub_banner.png" alt="JENNALZHub Banner" width="100%" />
-</p>
+![JENNALZHub Banner](JENNALZHub_banner.png)
 
-<p align="center">
-  <img src="JENNALZHub_logo.png" alt="JENNALZHub Logo" width="72" />
-</p>
+![JENNALZHub Logo](JENNALZHub_logo.png)
 
 > ⚠️ Pre-release (`0.1.0-alpha.6`): Early public alpha build. Some bugs and compatibility issues may remain. Please report issues along with your Windows version, hardware, and logs.
 
@@ -27,6 +23,7 @@ JENNALZHub supports an optional per-user Windows Shell Mode designed to launch a
 ## Downloads & Build
 - Grab the latest pre-release assets (JENNALZ-HUB-Setup-x64.exe and JENNALZ-HUB-Portable-x64.zip) from the Releases section.
 - To build from source on Windows x64 (with Python 3.13+ and Inno Setup 6/7):
-  ```powershell
-  Set-ExecutionPolicy -Scope Process Bypass
-  .\tools\build_windows.ps1
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\tools\build_windows.ps1
