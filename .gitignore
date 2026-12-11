@@ -1,0 +1,40 @@
+# Python environments and caches
+.venv/
+.venv-build/
+venv/
+__pycache__/
+*.py[cod]
+
+# Build outputs
+build/
+dist/
+artifacts/
+*.spec.bak
+
+# User-specific configuration and secrets
+winhub_config.json
+winhub_feishin.json
+jennalz_feishin.json
+**/jennalz_feishin.json
+**/winhub_config.json
+**/winhub_feishin.json
+*.env
+.env*
+
+# Logs and local runtime state
+*.log
+shell_bootstrap.log
+pc_mode_exit.flag
+winlogon-shell-backup.json
+
+# IDE / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local JSON editor drafts and migration leftovers
+editor-drafts/
+**/editor-drafts/
+*.migrate.tmp

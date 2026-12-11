@@ -1,0 +1,6 @@
+# JENNALZHub runtime dependencies (Windows x64; Python 3.12 or 3.13)
+numpy>=2.0,<3.0
+pygame-ce>=2.5.5,<3.0
+Pillow>=11.0,<13.0
+pycaw>=20240210
+comtypes>=1.4,<2.0
