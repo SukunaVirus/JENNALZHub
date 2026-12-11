@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="assets/banner.png" alt="JENNALZHub Banner" width="100%" />
+  <img src="JENNALZHub_banner.png" alt="JENNALZHub Banner" width="100%" />
+</p>
+
+<p align="center">
+  <img src="JENNALZHub_logo.png" alt="JENNALZHub Logo" width="72" />
 </p>
 
 > ⚠️ Pre-release (`0.1.0-alpha.6`): Early public alpha build. Some bugs and compatibility issues may remain. Please report issues along with your Windows version, hardware, and logs.
