@@ -1,10 +1,10 @@
-# JENNALZHub
-
-> Your PC. Your Console. Your Media.
-
-JENNALZHub is a controller-first Windows shell and hub bringing together PC Mode, TV Mode, and Console Mode.
+<p align="center">
+  <img src="assets/banner.png" alt="JENNALZHub Banner" width="100%" />
+</p>
 
 > ⚠️ Pre-release (`0.1.0-alpha.6`): Early public alpha build. Some bugs and compatibility issues may remain. Please report issues along with your Windows version, hardware, and logs.
+
+JENNALZHub is a controller-first Windows shell and hub bringing together PC Mode, TV Mode, and Console Mode.
 
 ## Key Features
 - Controller-first navigation with DualSense support and Quick Bar (L1 = EN, R1 = FR)
