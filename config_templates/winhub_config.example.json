@@ -1,0 +1,9 @@
+{
+  "kodi_exe": "",
+  "playnite_exe": "",
+  "ds4windows_exe": "",
+  "autostart_prompted": false,
+  "ds4windows_auto_start_pc": false,
+  "ds4windows_stop_on_tv_console": true,
+  "language": "fr"
+}
