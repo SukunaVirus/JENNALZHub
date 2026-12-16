@@ -50,6 +50,11 @@ from tkinter import messagebox
 
 # Must be set before pygame / SDL is initialized.
 os.environ["SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS"] = "1"
+# Keep DualSense / DualShock 4 in standard HID Report 0x01 mode (Windows DirectInput)
+# instead of SDL2 HIDAPI switching Bluetooth controllers into extended 0x31 mode,
+# which blinds Kodi's DirectInput peripheral driver while still reading PS/D-pad/buttons.
+os.environ["SDL_JOYSTICK_HIDAPI_PS5"] = "0"
+os.environ["SDL_JOYSTICK_HIDAPI_PS4"] = "0"
 os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 
 try:
@@ -168,11 +173,12 @@ EN_TRANSLATIONS = {
     "JEUX": "GAMES",
     "Bibliothèque jeux et manette": "Game library and controller",
     "LANCER PLAYNITE": "LAUNCH PLAYNITE",
-    "JENNALZHub  •  BARRE RAPIDE": "JENNALZHub  •  QUICK BAR",
+    "JENNALZBar": "JENNALZBar",
+    "JENNALZHub  •  BARRE RAPIDE": "JENNALZBar",
     "PS / O : FERMER": "PS / O: CLOSE",
-    "PS / SOURIS : FERMER": "PS / MOUSE: CLOSE",
+    "PS / SOURIS : FERMER": "PS / O: CLOSE",
     "← / → : DÉPLACER   •   ✕ : VALIDER": "← / →: MOVE   •   ✕: SELECT",
-    "DUALSENSE : NAVIGUER   •   SOURIS : FERMER": "DUALSENSE: NAVIGATE   •   MOUSE: CLOSE",
+    "DUALSENSE : NAVIGUER   •   SOURIS : FERMER": "← / →: MOVE   •   ✕: SELECT",
     "Wi-Fi": "Wi-Fi", "ON / OFF": "ON / OFF", "Bluetooth": "Bluetooth",
     "ON/OFF & BT": "ON/OFF & BT", "Fermer GFN": "Close GFN",
     "Retour Playnite": "Back to Playnite", "Fermer Kodi": "Close Kodi",
@@ -258,6 +264,103 @@ EN_TRANSLATIONS = {
     "Impossible de fermer Notepad sans risquer les autres onglets. Réessaie DISCARD+CLOSE.": "Could not close Notepad safely without risking other tabs. Retry DISCARD+CLOSE.",
     "Lancement automatique activé": "AUTOSTART ENABLED",
     "Lancement automatique désactivé": "AUTOSTART DISABLED",
+    "CLAVIER": "KEYBOARD",
+    "Clavier manette / Windows": "Controller keyboard",
+    "DS4 ON / OFF": "DS4 ON / OFF",
+    "CONFIG DS4": "DS4 CONFIG",
+    "RETOUR HUB": "BACK TO HUB",
+    "BT ON / OFF": "BT ON / OFF",
+    "ÉTEINDRE LE PC ?": "SHUT DOWN PC?",
+    "100% FIXE": "100% FIXED",
+    "LUM :": "BRI :",
+    "LUM : ": "BRI : ",
+    "DÉMARRAGE…": "STARTING…",
+    "ARRÊT…": "STOPPING…",
+    "RESET BT…": "BT RESET…",
+    "NON CONFIGURÉ": "NOT CONFIGURED",
+    "ERREUR": "ERROR",
+    "ON · JENNALZHub": "ON · JENNALZHub",
+    "ON · PC MODE": "ON · PC MODE",
+    "ON · MANUEL": "ON · MANUAL",
+    "Manette absente": "No controller",
+    "PS : non mappé": "PS: unmapped",
+    "Feishin : OK": "Feishin: OK",
+    "Feishin : OFF": "Feishin: OFF",
+    "Aucun morceau en lecture": "No track playing",
+    "Titre inconnu": "Unknown title",
+    "Artiste inconnu": "Unknown artist",
+    "Album inconnu": "Unknown album",
+    "non renseigné": "unavailable",
+    "indisponible": "unavailable",
+    "DÉCONNECTÉ": "DISCONNECTED",
+    "Lecture": "Play",
+    "Pause": "Pause",
+    "Barre rapide": "Quick bar",
+    "Saisie envoyée vers la fenêtre active ; le clavier ne prend pas le focus.": "Input is sent to the active window; the keyboard does not steal focus.",
+    "Clique d'abord dans un champ texte de l'application à utiliser, puis ouvre Clavier manette.": "Click inside a text field first, then open Controller keyboard.",
+    "Le Bloc-notes de configuration Feishin est ignoré. Clique dans le champ texte de ton application cible.": "The Feishin config Notepad is ignored. Click in your target app's text field.",
+    "La fenêtre cible a perdu le focus. Ferme puis rouvre Clavier.": "Target window lost focus. Click back in the text field.",
+    "Windows n'a pas accepté la saisie. Vérifie le champ actif.": "Windows did not accept input. Check the active field.",
+    "Clavier Windows disponible uniquement sous Windows.": "Controller keyboard is only available on Windows.",
+    "Ce PC — lecteurs et dossiers utilisateur": "This PC — drives and user folders",
+    "[..] Dossier précédent": "[..] Parent folder",
+    "[ACCÈS REFUSÉ]": "[ACCESS DENIED]",
+    "↑ / ↓ : choisir   •   → : ouvrir   •   ← / ○ : dossier précédent   •   ✕ : sélectionner": "↑ / ↓: navigate   •   →: open   •   ← / ○: parent folder   •   ✕: select",
+    "D-PAD / STICK : NAVIGUER   •   ✕ : TAPER   •   □ : EFFACER   •   △ : ESPACE   •   START : ENTRÉE   •   ○ : FERMER": "D-PAD / STICK: MOVE   •   ✕: TYPE   •   □: BACKSPACE   •   △: SPACE   •   START: ENTER   •   ○: CLOSE",
+    "DS4WINDOWS NON CONFIGURÉ": "DS4WINDOWS NOT CONFIGURED",
+    "IMPOSSIBLE DE DÉMARRER DS4WINDOWS": "CANNOT START DS4WINDOWS",
+    "Config": "Settings",
+    "JSON Feishin": "Feishin JSON",
+    "Retour": "Back",
+    "Aucun élément correspondant": "No matching items",
+    "CHARGER PLUS": "LOAD MORE",
+    "Suite": "More",
+    "LIRE L'ALBUM": "PLAY ALBUM",
+    "Mélange": "Shuffle",
+    "TOUT LIRE": "PLAY ALL",
+    "SERVEUR MUSICAL NON CONFIGURÉ": "MUSIC SERVER NOT CONFIGURED",
+    "SERVEUR NON CONFIGURÉ": "SERVER NOT CONFIGURED",
+    "AUCUN ID": "NO TRACK ID",
+    "PRÉPARATION PLAYLIST": "PREPARING PLAYLIST",
+    "ERREUR PLAYLIST": "PLAYLIST ERROR",
+    "FEISHIN NON PRÊT": "FEISHIN NOT READY",
+    "ENVOYÉ À FEISHIN": "SENT TO FEISHIN",
+    "FEISHIN NON CONNECTÉ": "FEISHIN NOT CONNECTED",
+    "DÉLAI DÉPASSÉ": "REQUEST TIMED OUT",
+    "CHARGEMENT DES GENRES": "LOADING GENRES",
+    "CHARGEMENT DU GENRE": "LOADING GENRE",
+    "ERREUR GENRES": "GENRES ERROR",
+    "AUCUN GENRE": "NO GENRES",
+    "ERREUR MORCEAUX": "TRACKS ERROR",
+    "GENRE VIDE": "EMPTY GENRE",
+    "CHARGEMENT DES TITRES": "LOADING TRACKS",
+    "CHARGEMENT DES ALBUMS": "LOADING ALBUMS",
+    "CHARGEMENT DES ARTISTES": "LOADING ARTISTS",
+    "ERREUR ARTISTES": "ARTISTS ERROR",
+    "CHARGEMENT DE L'ARTISTE": "LOADING ARTIST",
+    "ERREUR ALBUMS": "ALBUMS ERROR",
+    "CHARGEMENT DES FAVORIS": "LOADING FAVORITES",
+    "ERREUR FAVORIS": "FAVORITES ERROR",
+    "AUCUN FAVORI": "NO FAVORITES",
+    "CHARGEMENT DES RÉCENTS": "LOADING RECENT",
+    "ERREUR RÉCENTS": "RECENT ERROR",
+    "AJOUT D'APPAREIL NON CONFIRMÉ": "DEVICE PAIRING NOT CONFIRMED",
+    "RÉESSAYER": "RETRY",
+    "Ouvrir Ajouter un appareil": "Open Add a device",
+    "Retour JENNALZHub": "Back to JENNALZHub",
+    "TV MODE": "TV MODE",
+    "CONSOLE MODE": "CONSOLE MODE",
+    "PC MODE": "PC MODE",
+    "STREAMING": "STREAMING",
+    "Kodi": "Kodi",
+    "Playnite Fullscreen": "Playnite Fullscreen",
+    "Chargement en cours…": "Loading…",
+    "EXTINCTION": "SHUTTING DOWN",
+    "Arrêt en cours…": "Powering off…",
+    "BUREAU WINDOWS": "WINDOWS DESKTOP",
+    "Préparation du bureau et de la barre des tâches…": "Preparing desktop and taskbar…",
+    "Éteindre le PC": "Power off PC",
+    "Le démarrage avant le bureau est géré par Shell Mode dans l'installateur. Pour revenir au bureau Windows, utilise le raccourci Restore Windows Explorer.": "Pre-desktop launch is managed by Shell Mode in the installer. To return to the Windows desktop, use the Restore Windows Explorer shortcut.",
 }
 
 KODI_STORE_APP_ID = "XBMCFoundation.Kodi_4n2hpmxwrvr6p!Kodi"
@@ -669,15 +772,22 @@ WM_KEYUP = 0x0101
 WM_SYSKEYDOWN = 0x0104
 WM_SYSKEYUP = 0x0105
 WH_KEYBOARD_LL = 13
+WH_MOUSE_LL = 14
 HC_ACTION = 0
 LLKHF_INJECTED = 0x00000010
+LLMHF_INJECTED = 0x00000001
+JENNALZ_OSK_EXTRA_INFO = 0x4A4E4C5A
 PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 
+VK_LBUTTON = 0x01
+VK_ESCAPE = 0x1B
 VK_LEFT = 0x25
 VK_UP = 0x26
 VK_RIGHT = 0x27
 VK_DOWN = 0x28
 VK_RETURN = 0x0D
+VK_BACK = 0x08
+VK_SPACE = 0x20
 VK_TAB = 0x09
 VK_O = 0x4F
 VK_SHIFT = 0x10
@@ -736,6 +846,10 @@ if IS_WINDOWS:
     user32.IsWindowVisible.restype = wintypes.BOOL
     user32.IsWindow.argtypes = [wintypes.HWND]
     user32.IsWindow.restype = wintypes.BOOL
+    user32.IsIconic.argtypes = [wintypes.HWND]
+    user32.IsIconic.restype = wintypes.BOOL
+    user32.GetAsyncKeyState.argtypes = [ctypes.c_int]
+    user32.GetAsyncKeyState.restype = ctypes.c_short
     user32.GetForegroundWindow.argtypes = []
     user32.GetForegroundWindow.restype = wintypes.HWND
     user32.GetAncestor.argtypes = [wintypes.HWND, wintypes.UINT]
@@ -754,6 +868,8 @@ if IS_WINDOWS:
     user32.SetForegroundWindow.restype = wintypes.BOOL
     user32.SetActiveWindow.argtypes = [wintypes.HWND]
     user32.SetActiveWindow.restype = wintypes.HWND
+    user32.SetFocus.argtypes = [wintypes.HWND]
+    user32.SetFocus.restype = wintypes.HWND
     user32.SetWindowPos.argtypes = [
         wintypes.HWND, wintypes.HWND, ctypes.c_int, ctypes.c_int,
         ctypes.c_int, ctypes.c_int, wintypes.UINT,
@@ -775,11 +891,111 @@ if IS_WINDOWS:
     kernel32.WaitForSingleObject.restype = wintypes.DWORD
     kernel32.GetModuleHandleW.argtypes = [wintypes.LPCWSTR]
     kernel32.GetModuleHandleW.restype = wintypes.HMODULE
+    kernel32.GetCurrentProcess.argtypes = []
+    kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+    kernel32.GetModuleFileNameW.argtypes = [wintypes.HMODULE, wintypes.LPWSTR, wintypes.DWORD]
+    kernel32.GetModuleFileNameW.restype = wintypes.DWORD
+    kernel32.CreateFileW.argtypes = [
+        wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p,
+        wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE,
+    ]
+    kernel32.CreateFileW.restype = wintypes.HANDLE
+    kernel32.ReadFile.argtypes = [
+        wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD,
+        ctypes.POINTER(wintypes.DWORD), ctypes.c_void_p,
+    ]
+    kernel32.ReadFile.restype = wintypes.BOOL
+    kernel32.CreateEventW.argtypes = [ctypes.c_void_p, wintypes.BOOL, wintypes.BOOL, wintypes.LPCWSTR]
+    kernel32.CreateEventW.restype = wintypes.HANDLE
+    kernel32.SetEvent.argtypes = [wintypes.HANDLE]
+    kernel32.SetEvent.restype = wintypes.BOOL
+    kernel32.ResetEvent.argtypes = [wintypes.HANDLE]
+    kernel32.ResetEvent.restype = wintypes.BOOL
+    kernel32.CancelIoEx.argtypes = [wintypes.HANDLE, ctypes.c_void_p]
+    kernel32.CancelIoEx.restype = wintypes.BOOL
+    kernel32.GetOverlappedResult.argtypes = [
+        wintypes.HANDLE, ctypes.c_void_p, ctypes.POINTER(wintypes.DWORD), wintypes.BOOL,
+    ]
+    kernel32.GetOverlappedResult.restype = wintypes.BOOL
+    kernel32.WaitForMultipleObjects.argtypes = [
+        wintypes.DWORD, ctypes.POINTER(wintypes.HANDLE), wintypes.BOOL, wintypes.DWORD,
+    ]
+    kernel32.WaitForMultipleObjects.restype = wintypes.DWORD
+    user32.GetRawInputDeviceList.argtypes = [
+        ctypes.c_void_p, ctypes.POINTER(wintypes.UINT), wintypes.UINT,
+    ]
+    user32.GetRawInputDeviceList.restype = wintypes.UINT
+    user32.GetRawInputDeviceInfoW.argtypes = [
+        wintypes.HANDLE, wintypes.UINT, ctypes.c_void_p, ctypes.POINTER(wintypes.UINT),
+    ]
+    user32.GetRawInputDeviceInfoW.restype = wintypes.UINT
+
+    class RAWINPUTDEVICELIST(ctypes.Structure):
+        _fields_ = [("hDevice", wintypes.HANDLE), ("dwType", wintypes.DWORD)]
+
+    class _RID_DEVICE_INFO_MOUSE(ctypes.Structure):
+        _fields_ = [
+            ("dwId", wintypes.DWORD),
+            ("dwNumberOfButtons", wintypes.DWORD),
+            ("dwSampleRate", wintypes.DWORD),
+            ("fHasHorizontalWheel", wintypes.BOOL),
+        ]
+
+    class _RID_DEVICE_INFO_KEYBOARD(ctypes.Structure):
+        _fields_ = [
+            ("dwType", wintypes.DWORD),
+            ("dwSubType", wintypes.DWORD),
+            ("dwKeyboardMode", wintypes.DWORD),
+            ("dwNumberOfFunctionKeys", wintypes.DWORD),
+            ("dwNumberOfIndicators", wintypes.DWORD),
+            ("dwNumberOfKeysTotal", wintypes.DWORD),
+        ]
+
+    class _RID_DEVICE_INFO_HID(ctypes.Structure):
+        _fields_ = [
+            ("dwVendorId", wintypes.DWORD),
+            ("dwProductId", wintypes.DWORD),
+            ("dwVersionNumber", wintypes.DWORD),
+            ("usUsagePage", ctypes.c_uint16),
+            ("usUsage", ctypes.c_uint16),
+        ]
+
+    class _RID_DEVICE_INFO_UNION(ctypes.Union):
+        _fields_ = [
+            ("mouse", _RID_DEVICE_INFO_MOUSE),
+            ("keyboard", _RID_DEVICE_INFO_KEYBOARD),
+            ("hid", _RID_DEVICE_INFO_HID),
+        ]
+
+    class RID_DEVICE_INFO(ctypes.Structure):
+        _fields_ = [
+            ("cbSize", wintypes.DWORD),
+            ("dwType", wintypes.DWORD),
+            ("u", _RID_DEVICE_INFO_UNION),
+        ]
+
+    class _OVERLAPPED(ctypes.Structure):
+        _fields_ = [
+            ("Internal", ctypes.c_size_t),
+            ("InternalHigh", ctypes.c_size_t),
+            ("Offset", wintypes.DWORD),
+            ("OffsetHigh", wintypes.DWORD),
+            ("hEvent", wintypes.HANDLE),
+        ]
 
     class KBDLLHOOKSTRUCT(ctypes.Structure):
         _fields_ = [
             ("vkCode", wintypes.DWORD), ("scanCode", wintypes.DWORD),
             ("flags", wintypes.DWORD), ("time", wintypes.DWORD),
+            ("dwExtraInfo", ctypes.c_size_t),
+        ]
+
+    class MSLLHOOKSTRUCT(ctypes.Structure):
+        _fields_ = [
+            ("pt", wintypes.POINT),
+            ("mouseData", wintypes.DWORD),
+            ("flags", wintypes.DWORD),
+            ("time", wintypes.DWORD),
             ("dwExtraInfo", ctypes.c_size_t),
         ]
 
@@ -832,6 +1048,7 @@ else:
     KEYBDINPUT = None
     MOUSEINPUT = None
     KBDLLHOOKSTRUCT = None
+    MSLLHOOKSTRUCT = None
     HOOKPROC = None
 
 
@@ -1167,8 +1384,12 @@ def bring_hwnd_to_front(hwnd: int | None) -> None:
             if tid and tid != my_tid and tid not in attached:
                 if user32.AttachThreadInput(my_tid, tid, True):
                     attached.append(tid)
-        user32.ShowWindow(handle, SW_RESTORE)
-        user32.ShowWindow(handle, SW_SHOW)
+        # Never call SW_RESTORE on a non-minimized maximized/fullscreen window
+        # (doing so un-maximizes Chrome, Kodi, or Notepad and shifts layout).
+        if user32.IsIconic(handle):
+            user32.ShowWindow(handle, SW_RESTORE)
+        elif not user32.IsWindowVisible(handle):
+            user32.ShowWindow(handle, SW_SHOW)
         user32.BringWindowToTop(handle)
         user32.SetActiveWindow(handle)
         user32.SetForegroundWindow(handle)
@@ -1188,8 +1409,11 @@ def focus_hwnd_for_input(hwnd: int | None) -> bool:
         return False
     target = top_level_hwnd(hwnd) or hwnd
     handle = wintypes.HWND(target)
+    current_fg = user32.GetForegroundWindow()
+    if current_fg and top_level_hwnd(int(current_fg)) == target and not user32.IsIconic(handle):
+        return True
     my_tid = int(kernel32.GetCurrentThreadId())
-    foreground = user32.GetForegroundWindow()
+    foreground = current_fg
     fg_tid = int(user32.GetWindowThreadProcessId(foreground, None)) if foreground else 0
     target_tid = int(user32.GetWindowThreadProcessId(handle, None))
     target_pid = get_window_pid(target)
@@ -1211,8 +1435,10 @@ def focus_hwnd_for_input(hwnd: int | None) -> bool:
             if tid and tid != my_tid and tid not in attached:
                 if user32.AttachThreadInput(my_tid, tid, True):
                     attached.append(tid)
-        user32.ShowWindow(handle, SW_RESTORE)
-        user32.ShowWindow(handle, SW_SHOW)
+        if user32.IsIconic(handle):
+            user32.ShowWindow(handle, SW_RESTORE)
+        elif not user32.IsWindowVisible(handle):
+            user32.ShowWindow(handle, SW_SHOW)
         user32.BringWindowToTop(handle)
         user32.SetForegroundWindow(handle)
         user32.SetActiveWindow(handle)
@@ -1232,23 +1458,23 @@ def focus_hwnd_for_input(hwnd: int | None) -> bool:
                 pass
 
 
-def send_key_press(vk: int) -> bool:
+def send_key_press(vk: int, extra_info: int = 0) -> bool:
     if not IS_WINDOWS or INPUT is None or KEYBDINPUT is None:
         return False
     try:
         seq = (INPUT * 2)()
         ext = KEYEVENTF_EXTENDEDKEY if vk in (VK_LEFT, VK_UP, VK_RIGHT, VK_DOWN) else 0
         seq[0].type = INPUT_KEYBOARD
-        seq[0].union.ki = KEYBDINPUT(vk, 0, ext, 0, 0)
+        seq[0].union.ki = KEYBDINPUT(vk, 0, ext, 0, extra_info)
         seq[1].type = INPUT_KEYBOARD
-        seq[1].union.ki = KEYBDINPUT(vk, 0, ext | KEYEVENTF_KEYUP, 0, 0)
+        seq[1].union.ki = KEYBDINPUT(vk, 0, ext | KEYEVENTF_KEYUP, 0, extra_info)
         return user32.SendInput(2, seq, ctypes.sizeof(INPUT)) == 2
     except Exception:
         log.exception("SendInput error")
         return False
 
 
-def send_key_combo(vks: list[int] | tuple[int, ...]) -> bool:
+def send_key_combo(vks: list[int] | tuple[int, ...], extra_info: int = 0) -> bool:
     """Send a short keyboard chord, such as Shift+Tab, to the foreground app."""
     if not IS_WINDOWS or INPUT is None or KEYBDINPUT is None or not vks:
         return False
@@ -1258,12 +1484,12 @@ def send_key_combo(vks: list[int] | tuple[int, ...]) -> bool:
         for vk in vks:
             ext = KEYEVENTF_EXTENDEDKEY if vk in (VK_LEFT, VK_UP, VK_RIGHT, VK_DOWN) else 0
             seq[index].type = INPUT_KEYBOARD
-            seq[index].union.ki = KEYBDINPUT(vk, 0, ext, 0, 0)
+            seq[index].union.ki = KEYBDINPUT(vk, 0, ext, 0, extra_info)
             index += 1
         for vk in reversed(vks):
             ext = KEYEVENTF_EXTENDEDKEY if vk in (VK_LEFT, VK_UP, VK_RIGHT, VK_DOWN) else 0
             seq[index].type = INPUT_KEYBOARD
-            seq[index].union.ki = KEYBDINPUT(vk, 0, ext | KEYEVENTF_KEYUP, 0, 0)
+            seq[index].union.ki = KEYBDINPUT(vk, 0, ext | KEYEVENTF_KEYUP, 0, extra_info)
             index += 1
         return user32.SendInput(len(seq), seq, ctypes.sizeof(INPUT)) == len(seq)
     except Exception:
@@ -1271,7 +1497,7 @@ def send_key_combo(vks: list[int] | tuple[int, ...]) -> bool:
         return False
 
 
-def send_unicode_text(text: str) -> bool:
+def send_unicode_text(text: str, extra_info: int = 0) -> bool:
     """Type Unicode text into the current foreground app using SendInput."""
     if not IS_WINDOWS or INPUT is None or KEYBDINPUT is None or not text:
         return False
@@ -1288,10 +1514,10 @@ def send_unicode_text(text: str) -> bool:
         index = 0
         for unit in units:
             seq[index].type = INPUT_KEYBOARD
-            seq[index].union.ki = KEYBDINPUT(0, unit, 0x0004, 0, 0)  # KEYEVENTF_UNICODE
+            seq[index].union.ki = KEYBDINPUT(0, unit, 0x0004, 0, extra_info)  # KEYEVENTF_UNICODE
             index += 1
             seq[index].type = INPUT_KEYBOARD
-            seq[index].union.ki = KEYBDINPUT(0, unit, 0x0004 | KEYEVENTF_KEYUP, 0, 0)
+            seq[index].union.ki = KEYBDINPUT(0, unit, 0x0004 | KEYEVENTF_KEYUP, 0, extra_info)
             index += 1
         sent = user32.SendInput(len(seq), seq, ctypes.sizeof(INPUT))
         return sent == len(seq)
@@ -1570,7 +1796,7 @@ def find_window_by_pids_or_keywords(pids: set[int] | list[int], keywords: list[s
 def _find_kodi_exe_deep() -> str | None:
     """Recherche Kodi dans les chemins connus, le registre, les lecteurs et le Store."""
     started_at = time.monotonic()
-    log.info("Kodi search started")
+    log.info("Kodi search started: kodi_exe override, known Program Files/AppData, registry, Start Menu, C:–Z: folders and Store activation")
 
     override = _get_kodi_exe_override()
     if override:
@@ -2008,9 +2234,11 @@ def set_windows_desktop_visible(visible: bool) -> bool:
         return False
 
     found = {"Progman": False, "Shell_TrayWnd": False, "DesktopView": False}
+    changed_count = 0
     target_command = SW_SHOW if visible else SW_HIDE
 
     def enum_cb(hwnd, _lparam):
+        nonlocal changed_count
         try:
             class_name = ctypes.create_unicode_buffer(128)
             if not user32.GetClassNameW(hwnd, class_name, len(class_name)):
@@ -2019,22 +2247,32 @@ def set_windows_desktop_visible(visible: bool) -> bool:
             name = class_name.value
             if name == "Progman":
                 found["Progman"] = True
-                if visible:
+                if visible and not user32.IsWindowVisible(hwnd):
                     user32.ShowWindow(hwnd, SW_SHOW)
+                    changed_count += 1
             elif name == "Shell_TrayWnd":
                 found["Shell_TrayWnd"] = True
-                user32.ShowWindow(hwnd, target_command)
+                currently_vis = bool(user32.IsWindowVisible(hwnd))
+                if bool(visible) != currently_vis:
+                    user32.ShowWindow(hwnd, target_command)
+                    changed_count += 1
                 if visible:
                     user32.InvalidateRect(hwnd, None, True)
                     user32.UpdateWindow(hwnd)
             elif name == "Shell_SecondaryTrayWnd":
-                user32.ShowWindow(hwnd, target_command)
+                currently_vis = bool(user32.IsWindowVisible(hwnd))
+                if bool(visible) != currently_vis:
+                    user32.ShowWindow(hwnd, target_command)
+                    changed_count += 1
 
             if name in ("Progman", "WorkerW"):
                 view = user32.FindWindowExW(hwnd, None, "SHELLDLL_DefView", None)
                 if view:
                     found["DesktopView"] = True
-                    user32.ShowWindow(view, target_command)
+                    view_vis = bool(user32.IsWindowVisible(view))
+                    if bool(visible) != view_vis:
+                        user32.ShowWindow(view, target_command)
+                        changed_count += 1
                     if visible:
                         user32.InvalidateRect(view, None, True)
                         user32.UpdateWindow(view)
@@ -2044,13 +2282,15 @@ def set_windows_desktop_visible(visible: bool) -> bool:
 
     try:
         user32.EnumWindows(WNDENUMPROC(enum_cb), 0)
-        log.info(
-            "Windows desktop surfaces set to %s (progman=%s, tray=%s, desktop_view=%s)",
-            "visible" if visible else "hidden",
-            found["Progman"],
-            found["Shell_TrayWnd"],
-            found["DesktopView"],
-        )
+        if visible or changed_count > 0:
+            log.info(
+                "Windows desktop surfaces set to %s (progman=%s, tray=%s, desktop_view=%s, changed=%s)",
+                "visible" if visible else "hidden",
+                found["Progman"],
+                found["Shell_TrayWnd"],
+                found["DesktopView"],
+                changed_count,
+            )
     except Exception:
         log.exception("Could not change desktop/taskbar visibility")
     # The taskbar plus Progman are the stable Explorer readiness signals.
@@ -2076,27 +2316,605 @@ def show_windows_desktop() -> bool:
     return set_windows_desktop_visible(True)
 
 
+class _XINPUT_GAMEPAD(ctypes.Structure):
+    _fields_ = [
+        ("wButtons", ctypes.c_uint16),
+        ("bLeftTrigger", ctypes.c_uint8),
+        ("bRightTrigger", ctypes.c_uint8),
+        ("sThumbLX", ctypes.c_int16),
+        ("sThumbLY", ctypes.c_int16),
+        ("sThumbRX", ctypes.c_int16),
+        ("sThumbRY", ctypes.c_int16),
+    ]
+
+
+class _XINPUT_STATE(ctypes.Structure):
+    _fields_ = [
+        ("dwPacketNumber", ctypes.c_uint32),
+        ("Gamepad", _XINPUT_GAMEPAD),
+    ]
+
+
+_CACHED_XINPUT_GET_STATE = None
+_CACHED_SDL_SET_HINT_PAIR = None
+
+
+def _get_xinput_state_callable():
+    global _CACHED_XINPUT_GET_STATE
+    if _CACHED_XINPUT_GET_STATE is not None:
+        return _CACHED_XINPUT_GET_STATE or None
+    if not IS_WINDOWS:
+        _CACHED_XINPUT_GET_STATE = False
+        return None
+    try:
+        get_proc = kernel32.GetProcAddress
+        get_proc.argtypes = [wintypes.HMODULE, ctypes.c_void_p]
+        get_proc.restype = ctypes.c_void_p
+    except Exception:
+        get_proc = None
+
+    for dll_name in ("xinput1_4.dll", "xinput1_3.dll", "xinput9_1_0.dll"):
+        try:
+            dll = ctypes.WinDLL(dll_name)
+        except OSError:
+            continue
+        # Ordinal 100 is XInputGetStateEx (returns XINPUT_GAMEPAD_GUIDE 0x0400).
+        if get_proc is not None:
+            try:
+                addr = get_proc(wintypes.HMODULE(dll._handle), ctypes.c_void_p(100))
+                if addr:
+                    fn = ctypes.WINFUNCTYPE(ctypes.c_uint32, ctypes.c_uint32, ctypes.POINTER(_XINPUT_STATE))(addr)
+                    _CACHED_XINPUT_GET_STATE = fn
+                    return fn
+            except Exception:
+                pass
+        try:
+            fn = dll.XInputGetState
+            fn.argtypes = [ctypes.c_uint32, ctypes.POINTER(_XINPUT_STATE)]
+            fn.restype = ctypes.c_uint32
+            _CACHED_XINPUT_GET_STATE = fn
+            return fn
+        except Exception:
+            pass
+    _CACHED_XINPUT_GET_STATE = False
+    return None
+
+
+def _read_xinput_gamepad_states() -> list[dict]:
+    """Read connected Windows XInput slots (0..3), including the Xbox Guide/PS bit."""
+    fn = _get_xinput_state_callable()
+    if fn is None:
+        return []
+    states: list[dict] = []
+    buf = _XINPUT_STATE()
+    for user_idx in range(4):
+        try:
+            if int(fn(user_idx, ctypes.byref(buf))) != 0:
+                continue
+        except Exception:
+            continue
+        gp = buf.Gamepad
+        w = int(gp.wButtons)
+        states.append({
+            "slot": user_idx,
+            "dpad_u": bool(w & 0x0001),
+            "dpad_d": bool(w & 0x0002),
+            "dpad_l": bool(w & 0x0004),
+            "dpad_r": bool(w & 0x0008),
+            "start_down": bool(w & 0x0010),
+            "l1_down": bool(w & 0x0100),
+            "r1_down": bool(w & 0x0200),
+            "ps_down": bool(w & 0x0400),
+            "cross_down": bool(w & 0x1000),
+            "back_down": bool(w & 0x2000),
+            "square_down": bool(w & 0x4000),
+            "triangle_down": bool(w & 0x8000),
+            "axis_x": max(-1.0, min(1.0, float(gp.sThumbLX) / 32767.0)),
+            "axis_y": max(-1.0, min(1.0, -float(gp.sThumbLY) / 32767.0)),
+        })
+    return states
+
+
+def _find_sdl_set_hint_callables():
+    global _CACHED_SDL_SET_HINT_PAIR
+    if isinstance(_CACHED_SDL_SET_HINT_PAIR, tuple):
+        return _CACHED_SDL_SET_HINT_PAIR
+    if not IS_WINDOWS:
+        return (None, None)
+
+    candidate_handles: list[int] = []
+    seen_handles: set[int] = set()
+
+    def _add_handle(h: int | None) -> None:
+        val = int(h or 0)
+        if val and val not in seen_handles:
+            seen_handles.add(val)
+            candidate_handles.append(val)
+
+    for mod_name in ("SDL2.dll", "SDL3.dll"):
+        try:
+            _add_handle(kernel32.GetModuleHandleW(mod_name))
+        except Exception:
+            pass
+
+    if pygame is not None:
+        try:
+            pg_dir = Path(pygame.__file__).resolve().parent
+            for dll_path in sorted(pg_dir.glob("*SDL*.dll")):
+                try:
+                    _add_handle(kernel32.GetModuleHandleW(str(dll_path)))
+                    _add_handle(kernel32.GetModuleHandleW(dll_path.name))
+                except Exception:
+                    pass
+        except Exception:
+            pass
+
+    try:
+        enum_mods = getattr(kernel32, "K32EnumProcessModules", None)
+        if enum_mods is None:
+            enum_mods = ctypes.WinDLL("psapi.dll").EnumProcessModules
+        enum_mods.argtypes = [
+            wintypes.HANDLE, ctypes.POINTER(wintypes.HMODULE),
+            wintypes.DWORD, ctypes.POINTER(wintypes.DWORD),
+        ]
+        enum_mods.restype = wintypes.BOOL
+        proc = kernel32.GetCurrentProcess()
+        arr = (wintypes.HMODULE * 512)()
+        needed = wintypes.DWORD(0)
+        if enum_mods(proc, arr, ctypes.sizeof(arr), ctypes.byref(needed)):
+            count = min(len(arr), int(needed.value) // ctypes.sizeof(wintypes.HMODULE))
+            buf = ctypes.create_unicode_buffer(512)
+            for idx in range(count):
+                hmod = int(arr[idx] or 0)
+                if not hmod:
+                    continue
+                if kernel32.GetModuleFileNameW(wintypes.HMODULE(hmod), buf, len(buf)):
+                    fname = Path(buf.value).name.casefold()
+                    if "sdl2" in fname or "sdl3" in fname:
+                        _add_handle(hmod)
+    except Exception:
+        pass
+
+    try:
+        get_proc = kernel32.GetProcAddress
+        get_proc.argtypes = [wintypes.HMODULE, ctypes.c_char_p]
+        get_proc.restype = ctypes.c_void_p
+    except Exception:
+        return (None, None)
+
+    for hmod in candidate_handles:
+        try:
+            addr_prio = get_proc(wintypes.HMODULE(hmod), b"SDL_SetHintWithPriority")
+            addr_basic = get_proc(wintypes.HMODULE(hmod), b"SDL_SetHint")
+            fn_prio = (
+                ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_int)(addr_prio)
+                if addr_prio else None
+            )
+            fn_basic = (
+                ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_char_p, ctypes.c_char_p)(addr_basic)
+                if addr_basic else None
+            )
+            if fn_prio is not None or fn_basic is not None:
+                _CACHED_SDL_SET_HINT_PAIR = (fn_prio, fn_basic)
+                return _CACHED_SDL_SET_HINT_PAIR
+        except Exception:
+            pass
+
+    return (None, None)
+
+
+def _set_sdl_hidapi_ps_hints(enabled: bool) -> bool:
+    """Keep SDL2/SDL3 PS5 & PS4 HIDAPI hint aligned with env (always 0)."""
+    val_str = "1" if enabled else "0"
+    val_bytes = b"1" if enabled else b"0"
+    os.environ["SDL_JOYSTICK_HIDAPI_PS5"] = val_str
+    os.environ["SDL_JOYSTICK_HIDAPI_PS4"] = val_str
+    fn_prio, fn_basic = _find_sdl_set_hint_callables()
+    applied = False
+    for hint_name in (b"SDL_JOYSTICK_HIDAPI_PS5", b"SDL_JOYSTICK_HIDAPI_PS4"):
+        try:
+            if fn_prio is not None:
+                if fn_prio(hint_name, val_bytes, 2):
+                    applied = True
+                    continue
+            if fn_basic is not None:
+                if fn_basic(hint_name, val_bytes):
+                    applied = True
+        except Exception:
+            log.debug("SDL_SetHint(%s=%s) failed", hint_name, val_str, exc_info=True)
+    return applied
+
+
+_SONY_VID = 0x054C
+_DUALSENSE_PIDS = (0x0CE6, 0x0DF2)
+_DUALSHOCK4_PIDS = (0x05C4, 0x09CC)
+_SONY_GAMEPAD_PIDS = _DUALSENSE_PIDS + _DUALSHOCK4_PIDS
+_RAW_STICK_NOISE_FLOOR = 0.15
+
+
+def _parse_sony_hid_report(payload: bytes, pid: int, is_bluetooth: bool = False) -> dict | None:
+    """Decode read-only DualSense (0x01 / 0x31) or DualShock 4 (0x01 / 0x11) HID reports."""
+    if not payload or pid not in _SONY_GAMEPAD_PIDS:
+        return None
+    n = len(payload)
+    rid = payload[0]
+    if pid in _DUALSENSE_PIDS:
+        if rid == 0x31 and n >= 12:
+            lx, ly, b0, b1, b2 = payload[2], payload[3], payload[9], payload[10], payload[11]
+        elif rid == 0x01 and not is_bluetooth and n >= 11:
+            lx, ly, b0, b1, b2 = payload[1], payload[2], payload[8], payload[9], payload[10]
+        elif rid == 0x01 and is_bluetooth and n >= 8:
+            lx, ly, b0, b1, b2 = payload[1], payload[2], payload[5], payload[6], payload[7]
+        else:
+            return None
+    else:
+        if rid == 0x11 and n >= 10:
+            lx, ly, b0, b1, b2 = payload[3], payload[4], payload[7], payload[8], payload[9]
+        elif rid == 0x01 and n >= 8:
+            lx, ly, b0, b1, b2 = payload[1], payload[2], payload[5], payload[6], payload[7]
+        else:
+            return None
+
+    ax = max(-1.0, min(1.0, (float(lx) - 128.0) / 127.0))
+    ay = max(-1.0, min(1.0, (float(ly) - 128.0) / 127.0))
+    if abs(ax) < _RAW_STICK_NOISE_FLOOR:
+        ax = 0.0
+    if abs(ay) < _RAW_STICK_NOISE_FLOOR:
+        ay = 0.0
+
+    hat = b0 & 0x0F
+    return {
+        "raw_buttons": set(),
+        "hat_x": 0,
+        "hat_y": 0,
+        "axis_x": ax,
+        "axis_y": ay,
+        "dpad_u": hat in (0, 1, 7),
+        "dpad_r": hat in (1, 2, 3),
+        "dpad_d": hat in (3, 4, 5),
+        "dpad_l": hat in (5, 6, 7),
+        "square_down": bool(b0 & 0x10),
+        "cross_down": bool(b0 & 0x20),
+        "back_down": bool(b0 & 0x40),
+        "triangle_down": bool(b0 & 0x80),
+        "l1_down": bool(b1 & 0x01),
+        "r1_down": bool(b1 & 0x02),
+        "start_down": bool(b1 & 0x20),
+        "ps_down": bool(b2 & 0x01),
+    }
+
+
+def _is_sony_bluetooth_hid_path(device_path: str) -> bool:
+    low = (device_path or "").casefold()
+    return "{00001124" in low or "vid&" in low or "bthenum" in low
+
+
+def _query_hid_input_report_len(handle) -> int:
+    """Query HID InputReportByteLength via hid.dll without writing to the device."""
+    if not IS_WINDOWS or not handle:
+        return 128
+    try:
+        hid_dll = ctypes.WinDLL("hid")
+        get_pre = hid_dll.HidD_GetPreparsedData
+        get_pre.argtypes = [wintypes.HANDLE, ctypes.POINTER(ctypes.c_void_p)]
+        get_pre.restype = wintypes.BOOL
+        free_pre = hid_dll.HidD_FreePreparsedData
+        free_pre.argtypes = [ctypes.c_void_p]
+        free_pre.restype = wintypes.BOOL
+        get_caps = hid_dll.HidP_GetCaps
+        get_caps.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+        get_caps.restype = ctypes.c_int32
+
+        preparsed = ctypes.c_void_p()
+        if get_pre(handle, ctypes.byref(preparsed)) and preparsed.value:
+            try:
+                caps_buf = (ctypes.c_uint16 * 32)()
+                if get_caps(preparsed, caps_buf) >= 0:
+                    # HIDP_CAPS: Usage(0), UsagePage(1), InputReportByteLength(2)
+                    in_len = int(caps_buf[2])
+                    if in_len > 0:
+                        return max(128, in_len)
+            finally:
+                free_pre(preparsed)
+    except Exception:
+        pass
+    return 128
+
+
+class _RawSonyHidReader:
+    """Pure read-only Windows HID listener for DualSense / DualShock 4 (0x01 & 0x31)."""
+
+    _INVALID_HANDLE = ctypes.c_void_p(-1).value
+    _GENERIC_READ = 0x80000000
+    _FILE_SHARE_RW = 0x03
+    _OPEN_EXISTING = 3
+    _FILE_FLAG_OVERLAPPED = 0x40000000
+    _ERROR_IO_PENDING = 997
+    _DISCONNECT_ERRORS = {2, 5, 6, 31, 995, 1167}
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._snapshots: dict[str, dict] = {}
+        self._stop = threading.Event()
+        self._rescan_requested = threading.Event()
+        self._stop_win_event = None
+        self._thread: threading.Thread | None = None
+
+    def start(self) -> None:
+        if not IS_WINDOWS or self._thread is not None:
+            return
+        self._stop.clear()
+        self._stop_win_event = kernel32.CreateEventW(None, True, False, None)
+        self._thread = threading.Thread(target=self._run, name="WinHub-RawSonyHID", daemon=True)
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+        if IS_WINDOWS and self._stop_win_event:
+            try:
+                kernel32.SetEvent(self._stop_win_event)
+            except Exception:
+                pass
+        if self._thread is not None:
+            self._thread.join(timeout=0.8)
+            self._thread = None
+        if IS_WINDOWS and self._stop_win_event:
+            try:
+                kernel32.CloseHandle(self._stop_win_event)
+            except Exception:
+                pass
+            self._stop_win_event = None
+        with self._lock:
+            self._snapshots.clear()
+
+    def request_rescan(self) -> None:
+        self._rescan_requested.set()
+
+    def get_snapshots(self) -> list[dict]:
+        with self._lock:
+            return [dict(s) for s in self._snapshots.values()]
+
+    @staticmethod
+    def _discover_sony_devices() -> list[tuple[str, int, bool]]:
+        count = wintypes.UINT(0)
+        elem_sz = ctypes.sizeof(RAWINPUTDEVICELIST)
+        if user32.GetRawInputDeviceList(None, ctypes.byref(count), elem_sz) == 0xFFFFFFFF:
+            return []
+        if not count.value:
+            return []
+        arr = (RAWINPUTDEVICELIST * count.value)()
+        got = user32.GetRawInputDeviceList(arr, ctypes.byref(count), elem_sz)
+        if got == 0xFFFFFFFF:
+            return []
+
+        found: list[tuple[str, int, bool]] = []
+        seen_paths: set[str] = set()
+        for idx in range(int(got)):
+            entry = arr[idx]
+            if entry.dwType != 2:  # RIM_TYPEHID
+                continue
+            info = RID_DEVICE_INFO()
+            info.cbSize = ctypes.sizeof(RID_DEVICE_INFO)
+            info_sz = wintypes.UINT(info.cbSize)
+            res = user32.GetRawInputDeviceInfoW(entry.hDevice, 0x2000000B, ctypes.byref(info), ctypes.byref(info_sz))
+            if res == 0xFFFFFFFF or res == 0:
+                continue
+            hid = info.u.hid
+            if hid.dwVendorId != _SONY_VID or hid.dwProductId not in _SONY_GAMEPAD_PIDS:
+                continue
+            if hid.usUsagePage != 0x01 or hid.usUsage not in (0x04, 0x05):
+                continue
+            name_len = wintypes.UINT(0)
+            user32.GetRawInputDeviceInfoW(entry.hDevice, 0x20000007, None, ctypes.byref(name_len))
+            if not name_len.value:
+                continue
+            nbuf = ctypes.create_unicode_buffer(name_len.value + 2)
+            if user32.GetRawInputDeviceInfoW(entry.hDevice, 0x20000007, nbuf, ctypes.byref(name_len)) == 0xFFFFFFFF:
+                continue
+            path = nbuf.value
+            if not path or path in seen_paths:
+                continue
+            seen_paths.add(path)
+            found.append((path, int(hid.dwProductId), _is_sony_bluetooth_hid_path(path)))
+        return found
+
+    def _close_entry(self, path: str, dev_entries: dict[str, dict]) -> None:
+        entry = dev_entries.pop(path, None)
+        with self._lock:
+            self._snapshots.pop(path, None)
+        if not entry:
+            return
+        h = entry.get("handle")
+        ev = entry.get("event")
+        if h:
+            try:
+                kernel32.CancelIoEx(h, None)
+            except Exception:
+                pass
+            try:
+                kernel32.CloseHandle(h)
+            except Exception:
+                pass
+        if ev:
+            try:
+                kernel32.CloseHandle(ev)
+            except Exception:
+                pass
+
+    def _handle_packet(self, path: str, entry: dict, nbytes: int) -> None:
+        if nbytes <= 0:
+            return
+        raw = bytes(entry["buf"][:nbytes])
+        snap = _parse_sony_hid_report(raw, entry["pid"], entry["is_bt"])
+        if snap is not None:
+            with self._lock:
+                self._snapshots[path] = snap
+
+    def _issue_reads(self, path: str, entry: dict) -> bool:
+        """Queue overlapped ReadFile, draining buffered packets without blocking."""
+        h = entry["handle"]
+        ov = entry["ov"]
+        buf = entry["buf"]
+        buf_len = entry["buf_len"]
+        for _ in range(16):
+            if entry["pending"]:
+                return True
+            kernel32.ResetEvent(entry["event"])
+            ctypes.memset(ctypes.byref(ov), 0, ctypes.sizeof(ov))
+            ov.hEvent = entry["event"]
+            read_bytes = wintypes.DWORD(0)
+            ok = kernel32.ReadFile(h, buf, buf_len, ctypes.byref(read_bytes), ctypes.byref(ov))
+            if ok:
+                self._handle_packet(path, entry, int(read_bytes.value))
+                continue
+            err = ctypes.get_last_error()
+            if err == self._ERROR_IO_PENDING:
+                entry["pending"] = True
+                return True
+            return False
+        return True
+
+    def _run(self) -> None:
+        dev_entries: dict[str, dict] = {}
+        cooldowns: dict[str, float] = {}
+        next_scan = 0.0
+        try:
+            while not self._stop.is_set():
+                now = time.monotonic()
+                if self._rescan_requested.is_set():
+                    self._rescan_requested.clear()
+                    next_scan = 0.0
+                    cooldowns.clear()
+                if now >= next_scan:
+                    next_scan = now + (1.0 if not dev_entries else 2.2)
+                    discovered = self._discover_sony_devices()
+                    active_paths = {p for p, _, _ in discovered}
+                    for stale_path in [p for p in dev_entries if p not in active_paths]:
+                        self._close_entry(stale_path, dev_entries)
+                    for path, pid, is_bt in discovered:
+                        if path in dev_entries or len(dev_entries) >= 4:
+                            continue
+                        if now < cooldowns.get(path, 0.0):
+                            continue
+                        h = kernel32.CreateFileW(
+                            path,
+                            self._GENERIC_READ,
+                            self._FILE_SHARE_RW,
+                            None,
+                            self._OPEN_EXISTING,
+                            self._FILE_FLAG_OVERLAPPED,
+                            None,
+                        )
+                        h_val = int(h or 0)
+                        if not h_val or h_val == self._INVALID_HANDLE:
+                            cooldowns[path] = now + 2.0
+                            continue
+                        ev = kernel32.CreateEventW(None, True, False, None)
+                        if not ev:
+                            kernel32.CloseHandle(h)
+                            cooldowns[path] = now + 2.0
+                            continue
+                        buf_len = _query_hid_input_report_len(h)
+                        dev_entries[path] = {
+                            "handle": h,
+                            "event": ev,
+                            "pid": pid,
+                            "is_bt": is_bt,
+                            "buf_len": buf_len,
+                            "buf": (ctypes.c_uint8 * buf_len)(),
+                            "ov": _OVERLAPPED(),
+                            "pending": False,
+                        }
+
+                for path in list(dev_entries):
+                    entry = dev_entries.get(path)
+                    if entry is not None and not entry["pending"]:
+                        if not self._issue_reads(path, entry):
+                            self._close_entry(path, dev_entries)
+                            cooldowns[path] = time.monotonic() + 1.5
+
+                if self._stop.is_set():
+                    break
+
+                wait_handles: list = []
+                wait_paths: list[str | None] = []
+                if self._stop_win_event:
+                    wait_handles.append(self._stop_win_event)
+                    wait_paths.append(None)
+                for path, entry in list(dev_entries.items()):
+                    if entry["pending"]:
+                        wait_handles.append(entry["event"])
+                        wait_paths.append(path)
+
+                if not wait_handles:
+                    self._stop.wait(0.15)
+                    continue
+
+                arr_t = wintypes.HANDLE * len(wait_handles)
+                wait_arr = arr_t(*wait_handles)
+                timeout_ms = 120 if dev_entries else 80
+                res = int(kernel32.WaitForMultipleObjects(len(wait_handles), wait_arr, False, timeout_ms))
+                if res == 0 and self._stop_win_event:
+                    break
+                if 0 <= res < len(wait_handles):
+                    sig_path = wait_paths[res]
+                    if sig_path and sig_path in dev_entries:
+                        entry = dev_entries[sig_path]
+                        nbytes = wintypes.DWORD(0)
+                        ok = kernel32.GetOverlappedResult(entry["handle"], ctypes.byref(entry["ov"]), ctypes.byref(nbytes), False)
+                        entry["pending"] = False
+                        if ok:
+                            self._handle_packet(sig_path, entry, int(nbytes.value))
+                            if not self._issue_reads(sig_path, entry):
+                                self._close_entry(sig_path, dev_entries)
+                                cooldowns[sig_path] = time.monotonic() + 1.5
+                        else:
+                            self._close_entry(sig_path, dev_entries)
+                            cooldowns[sig_path] = time.monotonic() + 1.5
+        except Exception:
+            log.debug("Raw Sony HID reader loop terminated", exc_info=True)
+        finally:
+            for path in list(dev_entries):
+                self._close_entry(path, dev_entries)
+
+
 class DualSenseReader:
     def __init__(self) -> None:
         self.joy = None
         self.gamepad = None
+        self.devices: list[dict] = []
         self.device_name: str | None = None
         self.ps_btn_idx: int | None = None
+        self._fallback_ps_idx: int | None = None
         self.prev_buttons: set[int] = set()
         self.prev_cross = False
         self.prev_ps = False
         self.prev_back = False
         self.prev_l1 = False
         self.prev_r1 = False
+        self.prev_square = False
+        self.prev_triangle = False
+        self.prev_start = False
+        self.square_pressed = False
+        self.triangle_pressed = False
+        self.start_pressed = False
         self.language_switch_delta = 0
         self.available = False
         self.controller_mapped = False
+        self._hidapi_ps_enabled = False
+        self._last_joy_scan = 0.0
+        self.raw_hid = _RawSonyHidReader()
+        self.raw_hid.start()
 
         if pygame is None:
             log.error("pygame import failed: %s", _pygame_import_error)
             return
         try:
             pygame.init()
+            # Always keep SDL PS5/PS4 HIDAPI disabled so DualSense stays in
+            # standard HID Report 0x01 mode for Kodi DirectInput; 0x31 packets
+            # when DS4Windows runs are read via _RawSonyHidReader & XInput.
+            _set_sdl_hidapi_ps_hints(False)
             pygame.joystick.init()
             if sdl_controller is not None:
                 try:
@@ -2105,24 +2923,125 @@ class DualSenseReader:
                     log.exception("sdl_controller init failed")
             self.available = True
             self.refresh_joystick()
+            self.sync_neutral_baseline()
         except Exception:
             log.exception("pygame init failed")
 
     def _close_current(self) -> None:
-        if self.gamepad is not None:
+        closed_objs: set[int] = set()
+        for dev in list(getattr(self, "devices", []) or []):
+            gp = dev.get("gamepad")
+            joy = dev.get("joy")
+            if gp is not None:
+                closed_objs.add(id(gp))
+                try:
+                    gp.quit()
+                except Exception:
+                    pass
+            if joy is not None:
+                closed_objs.add(id(joy))
+                try:
+                    joy.quit()
+                except Exception:
+                    pass
+        self.devices = []
+        if self.gamepad is not None and id(self.gamepad) not in closed_objs:
             try:
                 self.gamepad.quit()
             except Exception:
                 pass
-            self.gamepad = None
-        if self.joy is not None:
+        self.gamepad = None
+        if self.joy is not None and id(self.joy) not in closed_objs:
             try:
                 self.joy.quit()
             except Exception:
                 pass
-            self.joy = None
+        self.joy = None
+
+    def set_hidapi_ps_enabled(self, enabled: bool) -> bool:
+        """Track DS4Windows driver state and rescan non-destructively.
+
+        Never tears down pygame.joystick/sdl_controller or toggles SDL HIDAPI
+        hints to 1 (which would flip DualSense into 0x31 and blind Kodi).
+        Raw Sony 0x31/0x01 and XInputGetStateEx keep all inputs alive live.
+        """
+        self._hidapi_ps_enabled = bool(enabled)
+        _set_sdl_hidapi_ps_hints(False)
+        if hasattr(self, "raw_hid") and self.raw_hid is not None:
+            self.raw_hid.request_rescan()
+        if pygame is not None and self.available:
+            self.refresh_joystick()
+        return True
+
+    @staticmethod
+    def _is_real_gamepad(joy, idx: int) -> bool:
+        if sdl_controller is not None:
+            try:
+                if sdl_controller.is_controller(idx):
+                    return True
+            except Exception:
+                pass
+        try:
+            name = (joy.get_name() or "").casefold()
+            buttons = int(joy.get_numbuttons())
+            axes = int(joy.get_numaxes())
+            hats = int(joy.get_numhats())
+        except Exception:
+            return False
+        if buttons < 8 and axes < 2 and hats == 0:
+            return False
+        if buttons < 10 and any(tok in name for tok in ("touchpad", "keyboard", "mouse", "consumer control", "vendor")):
+            return False
+        if buttons >= 8 and (axes >= 2 or hats >= 1):
+            return True
+        return any(
+            tok in name
+            for tok in ("dualsense", "dualshock", "wireless controller", "xbox", "xinput", "gamepad", "ps5", "ps4", "sony")
+        )
+
+    def _build_device_entry(self, joy, idx: int) -> dict:
+        name = joy.get_name() or f"Controller {idx}"
+        low_name = name.casefold()
+        prio = 0 if "dualsense" in low_name else 1 if "wireless controller" in low_name else 2
+        gp = None
+        mapped = False
+        if sdl_controller is not None:
+            try:
+                if sdl_controller.is_controller(idx):
+                    candidate = sdl_controller.Controller.from_joystick(joy)
+                    if candidate and candidate.get_init():
+                        gp = candidate
+                        mapped = True
+            except Exception:
+                gp = None
+                mapped = False
+        raw_count = joy.get_numbuttons()
+        sony_named = any(
+            token in low_name for token in ("sony interactive entertainment", "dualsense", "wireless controller", "ps5", "ps4")
+        )
+        raw_ps_idx = None
+        if raw_count == 14 and sony_named:
+            raw_ps_idx = PS4_LEGACY_PS_BUTTON_INDEX
+        elif raw_count == 17 or raw_count == 16 or "ps4 controller" in low_name:
+            raw_ps_idx = PS4_PYGAME2_PS_BUTTON_INDEX
+        elif raw_count == 13 or sony_named:
+            raw_ps_idx = PS_BUTTON_INDEX
+        fallback_ps = raw_ps_idx if raw_ps_idx is not None and raw_count > raw_ps_idx else None
+        ps_btn_idx = None if mapped else fallback_ps
+        return {
+            "prio": prio,
+            "idx": idx,
+            "joy": joy,
+            "gamepad": gp,
+            "mapped": mapped,
+            "name": name,
+            "raw_count": raw_count,
+            "ps_btn_idx": ps_btn_idx,
+            "fallback_ps_idx": fallback_ps,
+        }
 
     def refresh_joystick(self) -> None:
+        self._last_joy_scan = time.monotonic()
         if pygame is None or not self.available:
             return
         try:
@@ -2131,77 +3050,52 @@ class DualSenseReader:
             if count <= 0:
                 self.device_name = None
                 self.controller_mapped = False
-                self.prev_buttons.clear()
-                self.prev_cross = False
-                self.prev_ps = False
-                self.prev_back = False
                 self.ps_btn_idx = None
+                self._fallback_ps_idx = None
                 return
 
-            ranked: list[tuple[int, int, str]] = []
+            opened: list[dict] = []
             for idx in range(count):
-                probe = None
+                joy = None
                 try:
-                    probe = pygame.joystick.Joystick(idx)
-                    probe.init()
-                    name = probe.get_name() or f"Controller {idx}"
-                    low = name.casefold()
-                    prio = 0 if "dualsense" in low else 1 if "wireless controller" in low else 2
-                    ranked.append((prio, idx, name))
+                    joy = pygame.joystick.Joystick(idx)
+                    joy.init()
+                    if not self._is_real_gamepad(joy, idx):
+                        joy.quit()
+                        continue
+                    opened.append(self._build_device_entry(joy, idx))
                 except Exception:
-                    pass
-                finally:
-                    if probe is not None:
+                    if joy is not None:
                         try:
-                            probe.quit()
+                            joy.quit()
                         except Exception:
                             pass
 
-            if not ranked:
+            if not opened:
                 self.device_name = None
+                self.controller_mapped = False
                 self.ps_btn_idx = None
-                self.prev_ps = False
+                self._fallback_ps_idx = None
                 return
 
-            _, idx, name = sorted(ranked)[0]
-            joy = pygame.joystick.Joystick(idx)
-            joy.init()
-            self.joy = joy
-            self.device_name = name
-            self.controller_mapped = False
-
-            if sdl_controller is not None:
-                try:
-                    if sdl_controller.is_controller(idx):
-                        gp = sdl_controller.Controller.from_joystick(joy)
-                        if gp and gp.get_init():
-                            self.gamepad = gp
-                            self.controller_mapped = True
-                except Exception:
-                    self.gamepad = None
-                    self.controller_mapped = False
-
-            self.prev_buttons.clear()
-            self.prev_cross = False
-            self.prev_ps = False
-            self.prev_back = False
-            self.prev_l1 = self.prev_r1 = False
-            self.language_switch_delta = 0
-            raw_count = joy.get_numbuttons()
-            low_name = name.casefold()
-            raw_ps_idx = None
-            if self.controller_mapped:
-                raw_ps_idx = None
-            elif raw_count == 17:
-                raw_ps_idx = PS4_PYGAME2_PS_BUTTON_INDEX
-            elif raw_count == 13 or "sony interactive entertainment" in low_name or "dualsense" in low_name or "ps5" in low_name:
-                raw_ps_idx = PS_BUTTON_INDEX
-            elif raw_count == 16 or "ps4 controller" in low_name:
-                raw_ps_idx = PS4_PYGAME2_PS_BUTTON_INDEX
-            elif raw_count == 14 and "wireless controller" in low_name:
-                raw_ps_idx = PS4_LEGACY_PS_BUTTON_INDEX
-            self.ps_btn_idx = raw_ps_idx if raw_ps_idx is not None and raw_count > raw_ps_idx else None
-            log.info("DualSense ready: %s (mapped=%s, PS button=%s)", name, self.controller_mapped, self.ps_btn_idx)
+            opened.sort(key=lambda entry: (entry["prio"], entry["idx"]))
+            self.devices = opened
+            primary = opened[0]
+            self.joy = primary["joy"]
+            self.gamepad = primary["gamepad"]
+            self.device_name = primary["name"]
+            self.controller_mapped = bool(primary["mapped"])
+            self.ps_btn_idx = primary["ps_btn_idx"]
+            self._fallback_ps_idx = primary["fallback_ps_idx"]
+            log.info(
+                "DualSense ready: %s (mapped=%s, buttons=%s, PS button=%s, fallback_ps=%s, total_devices=%s)",
+                primary["name"],
+                primary["mapped"],
+                primary["raw_count"],
+                self.ps_btn_idx,
+                self._fallback_ps_idx,
+                len(opened),
+            )
         except Exception:
             log.exception("refresh_joystick failed")
             self._close_current()
@@ -2214,68 +3108,266 @@ class DualSenseReader:
             val = getattr(sdl_controller, name, None)
         return int(fallback if val is None else val)
 
-    def read(self) -> tuple[int, bool, bool, bool] | None:
-        if pygame is None or not self.available:
+    def _read_pygame_device_live(self, dev: dict) -> dict | None:
+        joy = dev.get("joy")
+        if joy is None or not joy.get_init():
             return None
-        try:
-            events = pygame.event.get()
-            hotplug = any(
-                ev.type in (
-                    getattr(pygame, "JOYDEVICEADDED", -1001),
-                    getattr(pygame, "JOYDEVICEREMOVED", -1002),
-                    getattr(pygame, "CONTROLLERDEVICEADDED", -1003),
-                    getattr(pygame, "CONTROLLERDEVICEREMOVED", -1004),
-                )
-                for ev in events
+        gp = dev.get("gamepad")
+        mapped = bool(dev.get("mapped")) and gp is not None
+        raw_count = int(joy.get_numbuttons())
+        raw_buttons = {i for i in range(raw_count) if joy.get_button(i)}
+        name = str(dev.get("name") or "").casefold()
+
+        hat_x = hat_y = 0
+        for h_idx in range(joy.get_numhats()):
+            hx, hy = joy.get_hat(h_idx)
+            if hx or hy:
+                hat_x, hat_y = int(hx), int(hy)
+                break
+
+        if mapped and gp is not None:
+            lx_val = int(gp.get_axis(self._sdl_id("CONTROLLER_AXIS_LEFTX", 0)))
+            ly_val = int(gp.get_axis(self._sdl_id("CONTROLLER_AXIS_LEFTY", 1)))
+            axis_x = max(-1.0, min(1.0, lx_val / 32767.0))
+            axis_y = max(-1.0, min(1.0, ly_val / 32767.0))
+            dpad_u = bool(gp.get_button(self._sdl_id("CONTROLLER_BUTTON_DPAD_UP", 11)))
+            dpad_d = bool(gp.get_button(self._sdl_id("CONTROLLER_BUTTON_DPAD_DOWN", 12)))
+            dpad_l = bool(gp.get_button(self._sdl_id("CONTROLLER_BUTTON_DPAD_LEFT", 13)))
+            dpad_r = bool(gp.get_button(self._sdl_id("CONTROLLER_BUTTON_DPAD_RIGHT", 14)))
+            cross_down = bool(gp.get_button(self._sdl_id("CONTROLLER_BUTTON_A", 0)))
+            back_down = bool(gp.get_button(self._sdl_id("CONTROLLER_BUTTON_B", 1)))
+            square_down = bool(gp.get_button(self._sdl_id("CONTROLLER_BUTTON_X", 2)))
+            triangle_down = bool(gp.get_button(self._sdl_id("CONTROLLER_BUTTON_Y", 3)))
+            start_down = bool(gp.get_button(self._sdl_id("CONTROLLER_BUTTON_START", 6)))
+            ps_down = bool(gp.get_button(self._sdl_id("CONTROLLER_BUTTON_GUIDE", 5)))
+            fallback_ps = dev.get("fallback_ps_idx")
+            if not ps_down and fallback_ps is not None and raw_count == 14:
+                ps_down = fallback_ps in raw_buttons
+            l1_down = bool(gp.get_button(self._sdl_id("CONTROLLER_BUTTON_LEFTSHOULDER", 9)))
+            r1_down = bool(gp.get_button(self._sdl_id("CONTROLLER_BUTTON_RIGHTSHOULDER", 10)))
+        else:
+            axis_x = float(joy.get_axis(0)) if joy.get_numaxes() > 0 else 0.0
+            axis_y = float(joy.get_axis(1)) if joy.get_numaxes() > 1 else 0.0
+            dpad_u = DPAD_UP_BUTTON_INDEX in raw_buttons
+            dpad_d = DPAD_DOWN_BUTTON_INDEX in raw_buttons
+            dpad_l = DPAD_LEFT_BUTTON_INDEX in raw_buttons
+            dpad_r = DPAD_RIGHT_BUTTON_INDEX in raw_buttons
+            sony_directinput = raw_count in (13, 14) and any(
+                token in name for token in ("dualsense", "wireless controller", "sony", "ps5", "ps4")
             )
-            if hotplug or self.joy is None or not self.joy.get_init():
-                self.refresh_joystick()
-
-            joy = self.joy
-            if joy is None or not joy.get_init():
-                return None
-
-            raw_buttons = {i for i in range(joy.get_numbuttons()) if joy.get_button(i)}
-            self.prev_buttons = raw_buttons
-
-            hat_x = hat_y = 0
-            for h_idx in range(joy.get_numhats()):
-                hx, hy = joy.get_hat(h_idx)
-                if hx or hy:
-                    hat_x, hat_y = int(hx), int(hy)
-                    break
-
-            back_down = False
-            if self.gamepad is not None and self.controller_mapped:
-                lx_val = int(self.gamepad.get_axis(self._sdl_id("CONTROLLER_AXIS_LEFTX", 0)))
-                ly_val = int(self.gamepad.get_axis(self._sdl_id("CONTROLLER_AXIS_LEFTY", 1)))
-                axis_x = max(-1.0, min(1.0, lx_val / 32767.0))
-                axis_y = max(-1.0, min(1.0, ly_val / 32767.0))
-                dpad_u = bool(self.gamepad.get_button(self._sdl_id("CONTROLLER_BUTTON_DPAD_UP", 11)))
-                dpad_d = bool(self.gamepad.get_button(self._sdl_id("CONTROLLER_BUTTON_DPAD_DOWN", 12)))
-                dpad_l = bool(self.gamepad.get_button(self._sdl_id("CONTROLLER_BUTTON_DPAD_LEFT", 13)))
-                dpad_r = bool(self.gamepad.get_button(self._sdl_id("CONTROLLER_BUTTON_DPAD_RIGHT", 14)))
-                cross_down = bool(self.gamepad.get_button(self._sdl_id("CONTROLLER_BUTTON_A", 0)))
-                back_down = bool(self.gamepad.get_button(self._sdl_id("CONTROLLER_BUTTON_B", 1)))
-                ps_down = bool(self.gamepad.get_button(self._sdl_id("CONTROLLER_BUTTON_GUIDE", 5)))
-                l1_down = bool(self.gamepad.get_button(self._sdl_id("CONTROLLER_BUTTON_LEFTSHOULDER", 9)))
-                r1_down = bool(self.gamepad.get_button(self._sdl_id("CONTROLLER_BUTTON_RIGHTSHOULDER", 10)))
-            else:
-                axis_x = float(joy.get_axis(0)) if joy.get_numaxes() > 0 else 0.0
-                axis_y = float(joy.get_axis(1)) if joy.get_numaxes() > 1 else 0.0
-                dpad_u = DPAD_UP_BUTTON_INDEX in raw_buttons
-                dpad_d = DPAD_DOWN_BUTTON_INDEX in raw_buttons
-                dpad_l = DPAD_LEFT_BUTTON_INDEX in raw_buttons
-                dpad_r = DPAD_RIGHT_BUTTON_INDEX in raw_buttons
-                cross_down = bool(raw_buttons & CROSS_FALLBACK_BUTTONS)
-                ps_down = self.ps_btn_idx is not None and self.ps_btn_idx in raw_buttons
+            if sony_directinput:
+                square_down = 0 in raw_buttons
+                cross_down = 1 in raw_buttons
+                back_down = 2 in raw_buttons
+                triangle_down = 3 in raw_buttons
                 l1_down = 4 in raw_buttons
                 r1_down = 5 in raw_buttons
+                start_down = 9 in raw_buttons
+                ps_idx = (
+                    PS4_LEGACY_PS_BUTTON_INDEX
+                    if raw_count == 14
+                    else (dev.get("ps_btn_idx") if dev.get("ps_btn_idx") is not None else PS_BUTTON_INDEX)
+                )
+                ps_down = ps_idx in raw_buttons
+            else:
+                cross_down = bool(raw_buttons & CROSS_FALLBACK_BUTTONS)
+                back_down = 2 in raw_buttons
+                square_down = False
+                triangle_down = 3 in raw_buttons
+                start_down = 6 in raw_buttons
+                ps_btn = dev.get("ps_btn_idx")
+                ps_down = ps_btn is not None and ps_btn in raw_buttons
+                l1_down = 4 in raw_buttons
+                r1_down = 5 in raw_buttons
+
+        if abs(axis_x) < _RAW_STICK_NOISE_FLOOR:
+            axis_x = 0.0
+        if abs(axis_y) < _RAW_STICK_NOISE_FLOOR:
+            axis_y = 0.0
+
+        return {
+            "raw_buttons": raw_buttons,
+            "hat_x": hat_x,
+            "hat_y": hat_y,
+            "axis_x": axis_x,
+            "axis_y": axis_y,
+            "dpad_u": dpad_u,
+            "dpad_d": dpad_d,
+            "dpad_l": dpad_l,
+            "dpad_r": dpad_r,
+            "cross_down": cross_down,
+            "back_down": back_down,
+            "square_down": square_down,
+            "triangle_down": triangle_down,
+            "start_down": start_down,
+            "ps_down": ps_down,
+            "l1_down": l1_down,
+            "r1_down": r1_down,
+        }
+
+    def _collect_live_inputs(self) -> dict | None:
+        devs = list(getattr(self, "devices", []) or [])
+        if not devs and self.joy is not None:
+            devs = [{
+                "joy": self.joy,
+                "gamepad": self.gamepad,
+                "mapped": bool(self.controller_mapped),
+                "name": self.device_name or "",
+                "ps_btn_idx": self.ps_btn_idx,
+                "fallback_ps_idx": getattr(self, "_fallback_ps_idx", None),
+            }]
+
+        snapshots: list[dict] = []
+        for dev in devs:
+            snap = self._read_pygame_device_live(dev)
+            if snap is not None:
+                snapshots.append(snap)
+
+        if hasattr(self, "raw_hid") and self.raw_hid is not None:
+            for rsnap in self.raw_hid.get_snapshots():
+                snapshots.append(rsnap)
+
+        # Also query Windows XInput (including XInputGetStateEx Guide/PS button)
+        # so ViGEm virtual Xbox 360 output from DS4Windows always works even when
+        # HidHide hides the physical DualSense.
+        for xstate in _read_xinput_gamepad_states():
+            ax = 0.0 if abs(xstate["axis_x"]) < _RAW_STICK_NOISE_FLOOR else xstate["axis_x"]
+            ay = 0.0 if abs(xstate["axis_y"]) < _RAW_STICK_NOISE_FLOOR else xstate["axis_y"]
+            snapshots.append({
+                "raw_buttons": set(),
+                "hat_x": 0,
+                "hat_y": 0,
+                "axis_x": ax,
+                "axis_y": ay,
+                "dpad_u": xstate["dpad_u"],
+                "dpad_d": xstate["dpad_d"],
+                "dpad_l": xstate["dpad_l"],
+                "dpad_r": xstate["dpad_r"],
+                "cross_down": xstate["cross_down"],
+                "back_down": xstate["back_down"],
+                "square_down": xstate["square_down"],
+                "triangle_down": xstate["triangle_down"],
+                "start_down": xstate["start_down"],
+                "ps_down": xstate["ps_down"],
+                "l1_down": xstate["l1_down"],
+                "r1_down": xstate["r1_down"],
+            })
+
+        if not snapshots:
+            return None
+
+        raw_buttons: set[int] = set()
+        hat_x = hat_y = 0
+        axis_x = axis_y = 0.0
+        best_stick_mag = 0.0
+        dpad_u = dpad_d = dpad_l = dpad_r = False
+        cross_down = back_down = square_down = triangle_down = start_down = ps_down = l1_down = r1_down = False
+
+        for snap in snapshots:
+            raw_buttons.update(snap["raw_buttons"])
+            if not hat_x and not hat_y and (snap["hat_x"] or snap["hat_y"]):
+                hat_x, hat_y = snap["hat_x"], snap["hat_y"]
+            mag = max(abs(snap["axis_x"]), abs(snap["axis_y"]))
+            if mag > best_stick_mag:
+                best_stick_mag = mag
+                axis_x, axis_y = snap["axis_x"], snap["axis_y"]
+            dpad_u = dpad_u or snap["dpad_u"]
+            dpad_d = dpad_d or snap["dpad_d"]
+            dpad_l = dpad_l or snap["dpad_l"]
+            dpad_r = dpad_r or snap["dpad_r"]
+            cross_down = cross_down or snap["cross_down"]
+            back_down = back_down or snap["back_down"]
+            square_down = square_down or snap["square_down"]
+            triangle_down = triangle_down or snap["triangle_down"]
+            start_down = start_down or snap["start_down"]
+            ps_down = ps_down or snap["ps_down"]
+            l1_down = l1_down or snap["l1_down"]
+            r1_down = r1_down or snap["r1_down"]
+
+        return {
+            "raw_buttons": raw_buttons,
+            "hat_x": hat_x,
+            "hat_y": hat_y,
+            "axis_x": axis_x,
+            "axis_y": axis_y,
+            "dpad_u": dpad_u,
+            "dpad_d": dpad_d,
+            "dpad_l": dpad_l,
+            "dpad_r": dpad_r,
+            "cross_down": cross_down,
+            "back_down": back_down,
+            "square_down": square_down,
+            "triangle_down": triangle_down,
+            "start_down": start_down,
+            "ps_down": ps_down,
+            "l1_down": l1_down,
+            "r1_down": r1_down,
+        }
+
+    def read(self) -> tuple[int, bool, bool, bool] | None:
+        """Read controller edges across active pads (pygame + RawHID + XInput)."""
+        self.square_pressed = False
+        self.triangle_pressed = False
+        self.start_pressed = False
+        self.language_switch_delta = 0
+        try:
+            if pygame is not None and self.available:
+                events = pygame.event.get()
+                hotplug = any(
+                    ev.type in (
+                        getattr(pygame, "JOYDEVICEADDED", -1001),
+                        getattr(pygame, "JOYDEVICEREMOVED", -1002),
+                        getattr(pygame, "CONTROLLERDEVICEADDED", -1003),
+                        getattr(pygame, "CONTROLLERDEVICEREMOVED", -1004),
+                    )
+                    for ev in events
+                )
+                now_scan = time.monotonic()
+                if hotplug or (self.joy is not None and not self.joy.get_init()) or (
+                    not self.devices and now_scan - float(getattr(self, "_last_joy_scan", 0.0)) >= 1.5
+                ):
+                    self.refresh_joystick()
+
+            live = self._collect_live_inputs()
+            if live is None:
+                self.prev_buttons.clear()
+                self.prev_cross = False
+                self.prev_ps = False
+                self.prev_back = False
+                self.prev_l1 = self.prev_r1 = False
+                self.prev_square = self.prev_triangle = self.prev_start = False
+                return None
+
+            self.prev_buttons = set(live["raw_buttons"])
+            hat_x = live["hat_x"]
+            hat_y = live["hat_y"]
+            axis_x = live["axis_x"]
+            axis_y = live["axis_y"]
+            dpad_u = live["dpad_u"]
+            dpad_d = live["dpad_d"]
+            dpad_l = live["dpad_l"]
+            dpad_r = live["dpad_r"]
+            cross_down = live["cross_down"]
+            back_down = live["back_down"]
+            square_down = live["square_down"]
+            triangle_down = live["triangle_down"]
+            start_down = live["start_down"]
+            ps_down = live["ps_down"]
+            l1_down = live["l1_down"]
+            r1_down = live["r1_down"]
 
             l1_pressed = l1_down and not self.prev_l1
             r1_pressed = r1_down and not self.prev_r1
             self.prev_l1, self.prev_r1 = l1_down, r1_down
+            # The physical buttons are placed left-to-right EN then FR.
             self.language_switch_delta = (1 if l1_pressed else -1 if r1_pressed else 0)
+
+            self.square_pressed = square_down and not self.prev_square
+            self.triangle_pressed = triangle_down and not self.prev_triangle
+            self.start_pressed = start_down and not self.prev_start
+            self.prev_square = square_down
+            self.prev_triangle = triangle_down
+            self.prev_start = start_down
 
             ps_pressed = ps_down and not self.prev_ps
             back_pressed = back_down and not self.prev_back
@@ -2304,16 +3396,87 @@ class DualSenseReader:
 
             cross_pressed = cross_down and not self.prev_cross
             self.prev_cross = cross_down
-
             if ps_pressed:
                 return (0, False, True, False)
             return (direction, cross_pressed, False, back_pressed)
         except Exception:
             log.exception("Controller read failed")
-            self.refresh_joystick()
+            if pygame is not None and self.available:
+                self.refresh_joystick()
             return None
 
+    def _current_button_flags(self) -> tuple[set[int], bool, bool, bool, bool, bool, bool, bool, bool, bool] | None:
+        """Read current live controller state without consuming pygame events."""
+        live = self._collect_live_inputs()
+        if live is None:
+            return None
+        dir_active = (
+            bool(live["hat_x"] or live["hat_y"])
+            or live["dpad_u"] or live["dpad_d"] or live["dpad_l"] or live["dpad_r"]
+            or max(abs(live["axis_x"]), abs(live["axis_y"])) >= STICK_DEADZONE
+        )
+        return (
+            live["raw_buttons"],
+            dir_active,
+            live["cross_down"],
+            live["back_down"],
+            live["square_down"],
+            live["triangle_down"],
+            live["start_down"],
+            live["ps_down"],
+            live["l1_down"],
+            live["r1_down"],
+        )
+
+    def are_inputs_neutral(self) -> bool:
+        """Return True when no controller button, D-pad, or stick direction is actively held."""
+        try:
+            if pygame is not None and self.available:
+                pygame.event.pump()
+            state = self._current_button_flags()
+            if state is None:
+                return True
+            (raw_buttons, dir_active, cross_down, back_down,
+             square_down, triangle_down, start_down, ps_down, l1_down, r1_down) = state
+            return not (
+                bool(raw_buttons) or dir_active or cross_down or back_down
+                or square_down or triangle_down or start_down or ps_down or l1_down or r1_down
+            )
+        except Exception:
+            return True
+
+    def sync_neutral_baseline(self) -> None:
+        """Align previous button state with hardware state so held/released buttons never trigger synthetic edges."""
+        self.square_pressed = False
+        self.triangle_pressed = False
+        self.start_pressed = False
+        self.language_switch_delta = 0
+        try:
+            if pygame is not None and self.available:
+                pygame.event.pump()
+            state = self._current_button_flags()
+            if state is None:
+                return
+            (raw_buttons, _dir_active, cross_down, back_down,
+             square_down, triangle_down, start_down, ps_down, l1_down, r1_down) = state
+            self.prev_buttons = set(raw_buttons)
+            self.prev_cross = bool(cross_down)
+            self.prev_back = bool(back_down)
+            self.prev_square = bool(square_down)
+            self.prev_triangle = bool(triangle_down)
+            self.prev_start = bool(start_down)
+            self.prev_ps = bool(ps_down)
+            self.prev_l1 = bool(l1_down)
+            self.prev_r1 = bool(r1_down)
+        except Exception:
+            log.debug("Could not sync DualSense neutral baseline", exc_info=True)
+
     def shutdown(self) -> None:
+        try:
+            if hasattr(self, "raw_hid") and self.raw_hid is not None:
+                self.raw_hid.stop()
+        except Exception:
+            pass
         if pygame is None:
             return
         try:
@@ -2848,53 +4011,128 @@ class FeishinRemoteClient:
 
 
 class SubsonicClient:
-    """Subsonic/OpenSubsonic-compatible client used for dynamic library browsing."""
+    """Subsonic/OpenSubsonic + Navidrome native REST client used for library browsing."""
 
     def __init__(self, base_url: str, username: str, password: str, timeout: int = 18) -> None:
-        self.base_url = (base_url or "").strip().rstrip("/")
-        self.username = username or ""
+        raw_url = (base_url or "").strip().split("#", 1)[0].rstrip("/")
+        if raw_url and "://" not in raw_url:
+            raw_url = "http://" + raw_url
+        self.base_url = raw_url
+        self.username = (username or "").strip()
         self.password = password or ""
         self.timeout = timeout
         self.client_name = "JENNALZHub"
         self.api_version = "1.16.1"
+        self._working_auth: tuple | None = None
 
     @property
     def configured(self) -> bool:
         return bool(self.base_url and self.username and self.password)
 
-    def _endpoint_url(self, endpoint: str) -> str:
+    def _base_path(self) -> str:
         parsed = urllib.parse.urlsplit(self.base_url)
         path = parsed.path.rstrip("/")
-        if path.endswith("/rest"):
-            rest_path = path
-        else:
-            rest_path = path + "/rest"
+        if path.lower().endswith("/rest"):
+            path = path[:-5].rstrip("/")
+        elif path.lower().endswith("/app"):
+            path = path[:-4].rstrip("/")
+        return path
+
+    def _endpoint_url(self, endpoint: str) -> str:
+        parsed = urllib.parse.urlsplit(self.base_url)
+        rest_path = self._base_path() + "/rest"
         return urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, rest_path + "/" + endpoint + ".view", "", ""))
 
-    def request(self, endpoint: str, params: dict | None = None) -> dict:
-        if not self.configured:
-            raise RuntimeError("Configure server_url, server_username and server_password in jennalz_feishin.json first")
-        salt = secrets.token_hex(8)
-        token = hashlib.md5((self.password + salt).encode("utf-8")).hexdigest()
-        values: list[tuple[str, str]] = [
-            ("u", self.username), ("t", token), ("s", salt),
-            ("v", self.api_version), ("c", self.client_name), ("f", "json"),
-        ]
+    def _navidrome_url(self, route: str) -> str:
+        parsed = urllib.parse.urlsplit(self.base_url)
+        route_path = self._base_path() + "/" + route.lstrip("/")
+        return urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, route_path, "", ""))
+
+    def _navidrome_login_url(self) -> str:
+        return self._navidrome_url("auth/login")
+
+    def _auth_candidates(self) -> list[tuple[str, str, str]]:
+        candidates: list[tuple[str, str, str]] = []
+        usernames: list[str] = [self.username]
+        if self.username.lower() != self.username:
+            usernames.append(self.username.lower())
+        passwords: list[str] = [self.password]
+        stripped_pw = self.password.strip()
+        if stripped_pw and stripped_pw != self.password:
+            passwords.append(stripped_pw)
+        for u in usernames:
+            for pw in passwords:
+                for mode in ("token", "enc", "plain", "basic", "post_plain", "feishin_token"):
+                    cand = (mode, u, pw)
+                    if cand not in candidates:
+                        candidates.append(cand)
+        return candidates
+
+    def _build_auth_pairs(self, mode: str, username: str, password: str, *, fixed_salt: str = "") -> list[tuple[str, str]]:
+        pairs: list[tuple[str, str]] = [("u", username)]
+        client_name = "Feishin" if mode == "feishin_token" else self.client_name
+        api_ver = "1.13.0" if mode == "feishin_token" else self.api_version
+        if mode == "navidrome_token":
+            pairs.extend((("t", password), ("s", fixed_salt)))
+        elif mode in ("token", "feishin_token"):
+            salt = secrets.token_hex(8)
+            token = hashlib.md5((password + salt).encode("utf-8")).hexdigest()
+            pairs.extend((("t", token), ("s", salt)))
+        elif mode == "enc":
+            pairs.append(("p", "enc:" + password.encode("utf-8").hex()))
+        else:
+            pairs.append(("p", password))
+        pairs.extend((("v", api_ver), ("c", client_name), ("f", "json")))
+        return pairs
+
+    def _send_once(
+        self,
+        endpoint: str,
+        params: dict | None,
+        mode: str,
+        username: str,
+        password: str,
+        *,
+        fixed_salt: str = "",
+    ) -> dict:
+        auth_pairs = self._build_auth_pairs(mode, username, password, fixed_salt=fixed_salt)
+        extra_pairs: list[tuple[str, str]] = []
         for key, value in (params or {}).items():
             if isinstance(value, (list, tuple)):
-                values.extend((key, str(item)) for item in value)
+                extra_pairs.extend((key, str(item)) for item in value)
             elif value is not None:
-                values.append((key, str(value)))
-        body = urllib.parse.urlencode(values).encode("utf-8")
-        req = urllib.request.Request(
-            self._endpoint_url(endpoint), data=body,
-            headers={"Content-Type": "application/x-www-form-urlencoded", "User-Agent": "WIN-HUB-Feishin/1.0"},
-            method="POST",
-        )
+                extra_pairs.append((key, str(value)))
+        base_endpoint = self._endpoint_url(endpoint)
+        all_pairs = auth_pairs + extra_pairs
+        query = urllib.parse.urlencode(all_pairs)
+        headers = {"User-Agent": "WIN-HUB-Feishin/1.0"}
+        if mode == "basic":
+            creds = base64.b64encode(f"{username}:{password}".encode("utf-8")).decode("ascii")
+            headers["Authorization"] = f"Basic {creds}"
+        if mode == "post_plain":
+            req = urllib.request.Request(
+                base_endpoint,
+                data=query.encode("utf-8"),
+                headers={**headers, "Content-Type": "application/x-www-form-urlencoded"},
+                method="POST",
+            )
+        elif len(base_endpoint) + 1 + len(query) <= 1600:
+            req = urllib.request.Request(f"{base_endpoint}?{query}", headers=headers, method="GET")
+        else:
+            auth_query = urllib.parse.urlencode(auth_pairs)
+            body = urllib.parse.urlencode(extra_pairs).encode("utf-8")
+            req = urllib.request.Request(
+                f"{base_endpoint}?{auth_query}",
+                data=body,
+                headers={**headers, "Content-Type": "application/x-www-form-urlencoded"},
+                method="POST",
+            )
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as response:
                 payload = response.read(12 * 1024 * 1024)
         except urllib.error.HTTPError as exc:
+            if exc.code in (401, 403):
+                raise RuntimeError(f"Music server auth HTTP error {exc.code}") from exc
             raise RuntimeError(f"Music server HTTP error {exc.code}") from exc
         except urllib.error.URLError as exc:
             raise RuntimeError(f"Cannot reach music server: {exc.reason}") from exc
@@ -2910,6 +4148,162 @@ class SubsonicClient:
             raise RuntimeError(f"Music server API error {code}: {message}")
         return response
 
+    def _try_navidrome_login(self, username: str, password: str) -> dict | None:
+        """Attempt Navidrome /auth/login returning Subsonic token/salt and/or JWT."""
+        login_url = self._navidrome_login_url()
+        body = json.dumps({"username": username, "password": password}).encode("utf-8")
+        req = urllib.request.Request(
+            login_url,
+            data=body,
+            headers={
+                "User-Agent": "WIN-HUB-Feishin/1.0",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=min(self.timeout, 8)) as resp:
+                data = json.loads(resp.read(1024 * 1024).decode("utf-8-sig"))
+            if isinstance(data, dict) and (data.get("token") or (data.get("subsonicToken") and data.get("subsonicSalt"))):
+                return data
+        except Exception:
+            return None
+        return None
+
+    def _navidrome_api_request(
+        self,
+        route: str,
+        *,
+        params: dict | None = None,
+        method: str = "GET",
+        json_body: dict | list | None = None,
+    ):
+        cached = self._working_auth
+        if not cached or cached[0] != "navidrome_jwt":
+            raise RuntimeError("Navidrome JWT session is not active")
+        jwt_token = str(cached[3])
+        client_id = str(cached[4] or "")
+        url = self._navidrome_url(route)
+        if params:
+            url = f"{url}?{urllib.parse.urlencode(params)}"
+        headers = {
+            "User-Agent": "WIN-HUB-Feishin/1.0",
+            "x-nd-authorization": f"Bearer {jwt_token}",
+        }
+        if client_id:
+            headers["x-nd-client-unique-id"] = client_id
+        data_bytes = None
+        if json_body is not None:
+            data_bytes = json.dumps(json_body).encode("utf-8")
+            headers["Content-Type"] = "application/json"
+        req = urllib.request.Request(url, data=data_bytes, headers=headers, method=method)
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                raw = resp.read(12 * 1024 * 1024)
+            return json.loads(raw.decode("utf-8-sig")) if raw else {}
+        except urllib.error.HTTPError as exc:
+            if exc.code in (401, 403):
+                self._working_auth = None
+                raise RuntimeError(f"Music server auth HTTP error {exc.code}") from exc
+            raise RuntimeError(f"Music server HTTP error {exc.code}") from exc
+        except urllib.error.URLError as exc:
+            raise RuntimeError(f"Cannot reach music server: {exc.reason}") from exc
+
+    def _ensure_navidrome_jwt_or_raise(self, last_auth_exc: RuntimeError | None) -> None:
+        tried_pairs: list[tuple[str, str]] = []
+        for u in (self.username, self.username.lower()):
+            for pw in (self.password, self.password.strip()):
+                if pw and (u, pw) not in tried_pairs:
+                    tried_pairs.append((u, pw))
+        for u, pw in tried_pairs:
+            data = self._try_navidrome_login(u, pw)
+            if isinstance(data, dict) and data.get("token"):
+                resolved_user = str(data.get("username") or u).strip() or u
+                self._working_auth = (
+                    "navidrome_jwt",
+                    resolved_user,
+                    pw,
+                    str(data["token"]),
+                    str(data.get("id") or ""),
+                )
+                log.info("Authenticated with Navidrome /api JWT fallback (user=%r)", resolved_user)
+                return
+        err = last_auth_exc or RuntimeError("Music server API error 40: Wrong username or password")
+        raise RuntimeError(
+            f"{err} (URL: {self.base_url} | server_username: {self.username!r} — "
+            "All tracks & Albums use Feishin Remote; Genres/Artists/Favorites/Recent require matching "
+            "server_url, server_username & server_password in jennalz_feishin.json)"
+        )
+
+    def _using_navidrome_jwt(self) -> bool:
+        return bool(self._working_auth and self._working_auth[0] == "navidrome_jwt")
+
+    def request(self, endpoint: str, params: dict | None = None) -> dict:
+        if not self.configured:
+            raise RuntimeError("Configure server_url, server_username and server_password in jennalz_feishin.json first")
+
+        if self._working_auth is not None:
+            cached = self._working_auth
+            try:
+                if cached[0] == "navidrome_token" and len(cached) == 4:
+                    return self._send_once(endpoint, params, "navidrome_token", cached[1], cached[2], fixed_salt=cached[3])
+                if cached[0] != "navidrome_jwt" and len(cached) == 3:
+                    return self._send_once(endpoint, params, cached[0], cached[1], cached[2])
+            except RuntimeError as exc:
+                msg = str(exc)
+                if not any(t in msg for t in ("API error 40:", "API error 41:", "auth HTTP error 401", "auth HTTP error 403")):
+                    raise
+                self._working_auth = None
+
+        last_auth_exc: RuntimeError | None = None
+        for mode, username, password in self._auth_candidates():
+            try:
+                response = self._send_once(endpoint, params, mode, username, password)
+                self._working_auth = (mode, username, password)
+                log.info("Subsonic authentication succeeded using mode=%s (user=%r)", mode, username)
+                return response
+            except RuntimeError as exc:
+                msg = str(exc)
+                is_auth_retryable = (
+                    "API error 40:" in msg
+                    or "API error 41:" in msg
+                    or "auth HTTP error 401" in msg
+                    or "auth HTTP error 403" in msg
+                )
+                if is_auth_retryable:
+                    last_auth_exc = exc
+                    continue
+                raise
+
+        tried_pairs: list[tuple[str, str]] = []
+        for u in (self.username, self.username.lower()):
+            for pw in (self.password, self.password.strip()):
+                if pw and (u, pw) not in tried_pairs:
+                    tried_pairs.append((u, pw))
+        for u, pw in tried_pairs:
+            data = self._try_navidrome_login(u, pw)
+            if not isinstance(data, dict):
+                continue
+            resolved_user = str(data.get("username") or u).strip() or u
+            if data.get("subsonicToken") and data.get("subsonicSalt"):
+                try:
+                    response = self._send_once(
+                        endpoint, params, "navidrome_token",
+                        resolved_user, str(data["subsonicToken"]), fixed_salt=str(data["subsonicSalt"]),
+                    )
+                    self._working_auth = ("navidrome_token", resolved_user, str(data["subsonicToken"]), str(data["subsonicSalt"]))
+                    log.info("Subsonic authentication succeeded via Navidrome /auth/login token (user=%r)", resolved_user)
+                    return response
+                except RuntimeError as exc:
+                    last_auth_exc = exc
+            if data.get("token"):
+                self._working_auth = ("navidrome_jwt", resolved_user, pw, str(data["token"]), str(data.get("id") or ""))
+                log.info("Navidrome /auth/login JWT obtained; switching library call to Navidrome /api (user=%r)", resolved_user)
+                return {"__navidrome_jwt__": True}
+
+        self._ensure_navidrome_jwt_or_raise(last_auth_exc)
+        return {"__navidrome_jwt__": True}
+
     @staticmethod
     def _as_list(value) -> list:
         if value is None:
@@ -2917,70 +4311,145 @@ class SubsonicClient:
         return value if isinstance(value, list) else [value]
 
     def get_genres(self) -> list[dict]:
-        response = self.request("getGenres")
-        genres = response.get("genres", {}).get("genre", [])
-        return sorted(self._as_list(genres), key=lambda item: str(item.get("value") or item.get("name") or "").casefold())
+        if not self._using_navidrome_jwt():
+            response = self.request("getGenres")
+            if not response.get("__navidrome_jwt__"):
+                genres = response.get("genres", {}).get("genre", [])
+                return sorted(self._as_list(genres), key=lambda item: str(item.get("value") or item.get("name") or "").casefold())
+        items = self._as_list(self._navidrome_api_request("api/genre", params={"_start": 0, "_end": 1000, "_sort": "name", "_order": "ASC"}))
+        normalized = [
+            {
+                "id": str(item.get("id") or ""),
+                "value": str(item.get("name") or item.get("value") or ""),
+                "name": str(item.get("name") or item.get("value") or ""),
+                "songCount": item.get("songCount", item.get("totalSongs", "?")),
+            }
+            for item in items if isinstance(item, dict) and (item.get("name") or item.get("value"))
+        ]
+        return sorted(normalized, key=lambda item: str(item.get("value") or "").casefold())
 
     def get_songs_by_genre(self, genre: str) -> list[dict]:
-        output: list[dict] = []
-        seen_ids: set[str] = set()
-        offset = 0
-        page_size = 200
-        while offset < 50000:
-            response = self.request("getSongsByGenre", {"genre": genre, "count": page_size, "offset": offset})
-            songs = self._as_list(response.get("songsByGenre", {}).get("song", []))
-            if not songs:
+        if not self._using_navidrome_jwt():
+            output: list[dict] = []
+            seen_ids: set[str] = set()
+            offset = 0
+            page_size = 200
+            while offset < 50000:
+                response = self.request("getSongsByGenre", {"genre": genre, "count": page_size, "offset": offset})
+                if response.get("__navidrome_jwt__"):
+                    break
+                songs = self._as_list(response.get("songsByGenre", {}).get("song", []))
+                if not songs:
+                    return output
+                new_count = 0
+                for song in songs:
+                    song_id = str(song.get("id") or "")
+                    if song_id and song_id not in seen_ids:
+                        seen_ids.add(song_id)
+                        output.append(song)
+                        new_count += 1
+                offset += len(songs)
+                if new_count == 0:
+                    log.warning("Server repeated a getSongsByGenre page for %s; stopping safely", genre)
+                    return output
+            if not self._using_navidrome_jwt():
+                return output
+        genre_id = ""
+        for g in self.get_genres():
+            if str(g.get("value") or g.get("name") or "").casefold() == genre.casefold():
+                genre_id = str(g.get("id") or "")
                 break
-            new_count = 0
-            for song in songs:
-                song_id = str(song.get("id") or "")
-                if song_id and song_id not in seen_ids:
-                    seen_ids.add(song_id)
-                    output.append(song)
-                    new_count += 1
-            offset += len(songs)
-            if new_count == 0:
-                log.warning("Server repeated a getSongsByGenre page for %s; stopping safely", genre)
-                break
-        if offset >= 50000:
-            log.warning("Stopped genre %s at the 50,000-track safety limit", genre)
-        return output
+        params = {"_start": 0, "_end": 500, "_sort": "title", "_order": "ASC"}
+        if genre_id:
+            params["genre_id"] = genre_id
+        else:
+            params["genre"] = genre
+        return self._as_list(self._navidrome_api_request("api/song", params=params))
 
     def get_favorites(self) -> list[dict]:
-        response = self.request("getStarred2")
-        return self._as_list(response.get("starred2", {}).get("song", []))
+        if not self._using_navidrome_jwt():
+            response = self.request("getStarred2")
+            if not response.get("__navidrome_jwt__"):
+                return self._as_list(response.get("starred2", {}).get("song", []))
+        return self._as_list(self._navidrome_api_request("api/song", params={"starred": "true", "_start": 0, "_end": 500}))
 
     def get_artists(self) -> list[dict]:
-        response = self.request("getArtists")
-        indexes = self._as_list(response.get("artists", {}).get("index", []))
-        artists: list[dict] = []
-        for index in indexes:
-            artists.extend(self._as_list(index.get("artist", [])))
-        return sorted(artists, key=lambda item: str(item.get("name", "")).casefold())
+        if not self._using_navidrome_jwt():
+            response = self.request("getArtists")
+            if not response.get("__navidrome_jwt__"):
+                indexes = self._as_list(response.get("artists", {}).get("index", []))
+                artists: list[dict] = []
+                for index in indexes:
+                    artists.extend(self._as_list(index.get("artist", [])))
+                return sorted(artists, key=lambda item: str(item.get("name", "")).casefold())
+        items = self._as_list(self._navidrome_api_request("api/artist", params={"_start": 0, "_end": 5000, "_sort": "name", "_order": "ASC"}))
+        return sorted([item for item in items if isinstance(item, dict)], key=lambda item: str(item.get("name", "")).casefold())
 
     def get_artist(self, artist_id: str) -> list[dict]:
-        response = self.request("getArtist", {"id": artist_id})
-        return self._as_list(response.get("artist", {}).get("album", []))
+        if not self._using_navidrome_jwt():
+            response = self.request("getArtist", {"id": artist_id})
+            if not response.get("__navidrome_jwt__"):
+                return self._as_list(response.get("artist", {}).get("album", []))
+        items = self._as_list(self._navidrome_api_request("api/album", params={"artist_id": artist_id, "_start": 0, "_end": 500}))
+        return [
+            {
+                **item,
+                "albumArtistName": item.get("albumArtistName") or item.get("albumArtist") or item.get("artist") or "",
+            }
+            for item in items if isinstance(item, dict)
+        ]
 
     def get_album(self, album_id: str) -> list[dict]:
-        response = self.request("getAlbum", {"id": album_id})
-        return self._as_list(response.get("album", {}).get("song", []))
+        if not self._using_navidrome_jwt():
+            response = self.request("getAlbum", {"id": album_id})
+            if not response.get("__navidrome_jwt__"):
+                return self._as_list(response.get("album", {}).get("song", []))
+        return self._as_list(self._navidrome_api_request("api/song", params={"album_id": album_id, "_start": 0, "_end": 500}))
 
     def get_song(self, song_id: str) -> dict:
-        response = self.request("getSong", {"id": song_id})
-        song = response.get("song") or {}
+        if not self._using_navidrome_jwt():
+            response = self.request("getSong", {"id": song_id})
+            if not response.get("__navidrome_jwt__"):
+                song = response.get("song") or {}
+                return song if isinstance(song, dict) else {}
+        song = self._navidrome_api_request(f"api/song/{urllib.parse.quote(str(song_id))}")
         return song if isinstance(song, dict) else {}
 
     def get_recent_albums(self) -> list[dict]:
-        response = self.request("getAlbumList2", {"type": "recent", "size": 50, "offset": 0})
-        return self._as_list(response.get("albumList2", {}).get("album", []))
+        if not self._using_navidrome_jwt():
+            response = self.request("getAlbumList2", {"type": "recent", "size": 50, "offset": 0})
+            if not response.get("__navidrome_jwt__"):
+                return self._as_list(response.get("albumList2", {}).get("album", []))
+        items = self._as_list(self._navidrome_api_request("api/album", params={"_start": 0, "_end": 50, "_sort": "recently_added", "_order": "DESC"}))
+        return [
+            {
+                **item,
+                "artist": item.get("artist") or item.get("albumArtist") or "",
+                "artistName": item.get("artistName") or item.get("albumArtist") or item.get("artist") or "",
+            }
+            for item in items if isinstance(item, dict)
+        ]
 
     def create_temporary_playlist(self, name: str, song_ids: list[str]) -> str:
         if not song_ids:
             raise RuntimeError("There are no tracks to play")
+        if self._using_navidrome_jwt():
+            created = self._navidrome_api_request("api/playlist", method="POST", json_body={"name": name, "public": False})
+            playlist_id = str((created or {}).get("id") or "")
+            if not playlist_id:
+                raise RuntimeError("The server created the temporary playlist but did not return its ID")
+            for start in range(0, len(song_ids), 100):
+                self._navidrome_api_request(
+                    f"api/playlist/{urllib.parse.quote(playlist_id)}/tracks",
+                    method="POST",
+                    json_body={"ids": song_ids[start:start + 100]},
+                )
+            return playlist_id
         batch_size = 50
         first_batch = song_ids[:batch_size]
         response = self.request("createPlaylist", {"name": name, "songId": first_batch})
+        if response.get("__navidrome_jwt__"):
+            return self.create_temporary_playlist(name, song_ids)
         playlist_data = response.get("playlist") or {}
         playlist_id = playlist_data.get("id")
         if not playlist_id:
@@ -2999,6 +4468,9 @@ class SubsonicClient:
         return str(playlist_id)
 
     def delete_playlist(self, playlist_id: str) -> None:
+        if self._using_navidrome_jwt():
+            self._navidrome_api_request(f"api/playlist/{urllib.parse.quote(str(playlist_id))}", method="DELETE")
+            return
         self.request("deletePlaylist", {"id": playlist_id})
 
 
@@ -3336,6 +4808,183 @@ def _set_jennalz_autostart(enabled: bool) -> bool:
         return False
 
 
+def _build_bluetooth_winrt_script(action: str, desired_state: str | None = None) -> str:
+    """Create a typed PowerShell WinRT script with device/service diagnostics.
+
+    The generic TResult types are taken from the declared Radio API method
+    signatures. Do not infer IAsyncOperation<T> from the runtime COM proxy:
+    some WinRT projections expose no generic interfaces through GetInterfaces().
+    """
+    common = r"""
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Runtime.WindowsRuntime
+[void][Windows.Devices.Radios.Radio, Windows.System.Devices, ContentType=WindowsRuntime]
+$radioType = [Windows.Devices.Radios.Radio]
+
+# Cache TResult types from the public Windows API signatures. These remain
+# explicit even when the returned WinRT object is a COM projection.
+$accessMethod = $radioType.GetMethod('RequestAccessAsync', [type[]]@())
+$radiosMethod = $radioType.GetMethod('GetRadiosAsync', [type[]]@())
+$setStateMethod = $radioType.GetMethod('SetStateAsync', [type[]]@([Windows.Devices.Radios.RadioState]))
+if ($null -eq $accessMethod -or $null -eq $radiosMethod -or $null -eq $setStateMethod) {
+    throw 'Windows.Devices.Radios method metadata could not be resolved.'
+}
+$accessResultType = $accessMethod.ReturnType.GetGenericArguments()[0]
+$radiosResultType = $radiosMethod.ReturnType.GetGenericArguments()[0]
+$setStateResultType = $setStateMethod.ReturnType.GetGenericArguments()[0]
+if ($null -eq $accessResultType -or $null -eq $radiosResultType -or $null -eq $setStateResultType) {
+    throw 'Windows.Devices.Radios declared WinRT result types are unavailable.'
+}
+
+$asTaskGeneric = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
+    if ($_.Name -ne 'AsTask' -or -not $_.IsGenericMethodDefinition -or $_.GetGenericArguments().Count -ne 1) {
+        return $false
+    }
+    $parameters = $_.GetParameters()
+    if ($parameters.Count -ne 1 -or -not $parameters[0].ParameterType.IsGenericType) { return $false }
+    try {
+        return $parameters[0].ParameterType.GetGenericTypeDefinition().FullName -eq 'Windows.Foundation.IAsyncOperation`1'
+    } catch { return $false }
+} | Select-Object -First 1
+if ($null -eq $asTaskGeneric) {
+    throw 'Typed WindowsRuntimeSystemExtensions.AsTask<TResult>(IAsyncOperation<TResult>) was not found.'
+}
+
+function Wait-WinRtOperation {
+    param(
+        [AllowNull()][object]$Operation,
+        [Parameter(Mandatory = $true)][type]$ResultType,
+        [Parameter(Mandatory = $true)][string]$OperationName
+    )
+    if ($null -eq $Operation) {
+        throw ($OperationName + ' returned a null Windows Runtime operation.')
+    }
+    if ($null -eq $ResultType) {
+        throw ($OperationName + ' has no declared generic result type.')
+    }
+    try {
+        $closedMethod = $asTaskGeneric.MakeGenericMethod([type[]]@($ResultType))
+        $invokeArgs = [object[]]::new(1)
+        $invokeArgs[0] = $Operation
+        $task = $closedMethod.Invoke($null, $invokeArgs)
+    } catch {
+        throw ($OperationName + ' AsTask<TResult> conversion failed: ' + $_.Exception.GetBaseException().Message)
+    }
+    if ($null -eq $task) {
+        throw ($OperationName + ' AsTask<TResult> returned a null Task.')
+    }
+    try {
+        if (-not $task.Wait(12000)) { throw ($OperationName + ' timed out after 12 seconds.') }
+        return $task.GetAwaiter().GetResult()
+    } catch {
+        throw ($OperationName + ' failed: ' + $_.Exception.GetBaseException().Message)
+    }
+}
+
+function Get-BluetoothRadios {
+    $operation = [Windows.Devices.Radios.Radio]::GetRadiosAsync()
+    if ($null -eq $operation) { throw 'Radio.GetRadiosAsync() returned null.' }
+    $allRadios = Wait-WinRtOperation -Operation $operation -ResultType $script:radiosResultType -OperationName 'Radio.GetRadiosAsync'
+    if ($null -eq $allRadios) { throw 'Windows returned a null radio collection.' }
+    $bluetooth = @($allRadios | Where-Object { [string]$_.Kind -eq 'Bluetooth' })
+    if ($bluetooth.Count -eq 0) { throw 'No Bluetooth radio was reported by Windows.' }
+    return ,$bluetooth
+}
+
+function Write-BluetoothFallbackDiagnostics {
+    $serviceState = 'ABSENT'
+    $serviceStartType = 'UNKNOWN'
+    try {
+        $service = Get-Service -Name 'bthserv' -ErrorAction Stop
+        $serviceState = [string]$service.Status
+        $serviceStartType = [string]$service.StartType
+    } catch { }
+    $devices = @()
+    try {
+        if (Get-Command Get-PnpDevice -ErrorAction SilentlyContinue) {
+            $devices = @(Get-PnpDevice -Class Bluetooth -ErrorAction Stop)
+        }
+    } catch { }
+    $healthy = @($devices | Where-Object { [string]$_.Status -eq 'OK' }).Count
+    Write-Output ('BT_FALLBACK_SERVICE=' + $serviceState)
+    Write-Output ('BT_FALLBACK_SERVICE_START=' + $serviceStartType)
+    Write-Output ('BT_FALLBACK_DEVICES=' + $devices.Count)
+    Write-Output ('BT_FALLBACK_DEVICES_OK=' + $healthy)
+}
+"""
+    if action == 'status':
+        tail = r"""
+try {
+    $radios = Get-BluetoothRadios
+    $states = @($radios | ForEach-Object { [string]$_.State })
+    if ($states.Count -eq 0) { throw 'Bluetooth radio state collection is empty.' }
+    if (@($states | Where-Object { $_ -ne 'On' }).Count -eq 0) {
+        Write-Output 'BT=ON'
+    } elseif (@($states | Where-Object { $_ -ne 'Off' }).Count -eq 0) {
+        Write-Output 'BT=OFF'
+    } else {
+        throw ('Mixed Bluetooth radio states: ' + ($states -join ','))
+    }
+} catch {
+    $detail = $_.Exception.GetBaseException().Message -replace '[\r\n]+', ' '
+    Write-BluetoothFallbackDiagnostics
+    Write-Output 'BT=INDISPONIBLE'
+    Write-Output ('BT_ERROR=' + $detail)
+    exit 4
+}
+"""
+        return common + tail
+    if action != 'set' or desired_state not in ('ON', 'OFF'):
+        raise ValueError(f'Unsupported Bluetooth WinRT action: {action!r}/{desired_state!r}')
+    winrt_state = 'On' if desired_state == 'ON' else 'Off'
+    tail = r"""
+try {
+    $accessOperation = [Windows.Devices.Radios.Radio]::RequestAccessAsync()
+    if ($null -eq $accessOperation) { throw 'Radio.RequestAccessAsync() returned null.' }
+    $access = Wait-WinRtOperation -Operation $accessOperation -ResultType $script:accessResultType -OperationName 'Radio.RequestAccessAsync'
+    Write-Output ('BT_ACCESS=' + [string]$access)
+    if ([string]$access -ne 'Allowed') {
+        throw ('Windows radio control permission is ' + [string]$access + '.')
+    }
+    $radios = Get-BluetoothRadios
+    $desired = [Windows.Devices.Radios.RadioState]::__DESIRED__
+    foreach ($radio in $radios) {
+        if ($null -eq $radio) { continue }
+        if ([string]$radio.State -eq 'Disabled') {
+            throw ('Bluetooth radio is Disabled by hardware or system policy: ' + [string]$radio.Name)
+        }
+        if ([string]$radio.State -ne '__DESIRED__') {
+            $setOperation = $radio.SetStateAsync($desired)
+            if ($null -eq $setOperation) { throw 'Radio.SetStateAsync() returned null.' }
+            $setStatus = Wait-WinRtOperation -Operation $setOperation -ResultType $script:setStateResultType -OperationName 'Radio.SetStateAsync'
+            if ([string]$setStatus -ne 'Allowed') {
+                throw ('Windows denied Bluetooth state change: ' + [string]$setStatus)
+            }
+        }
+    }
+    $confirmed = $false
+    for ($attempt = 0; $attempt -lt 16; $attempt++) {
+        Start-Sleep -Milliseconds 500
+        $current = Get-BluetoothRadios
+        $states = @($current | ForEach-Object { [string]$_.State })
+        if ($states.Count -gt 0 -and @($states | Where-Object { $_ -ne '__DESIRED__' }).Count -eq 0) {
+            $confirmed = $true
+            break
+        }
+    }
+    if (-not $confirmed) { throw 'Windows did not confirm the requested Bluetooth state within 8 seconds.' }
+    Write-Output 'OK=__OUTPUT__'
+} catch {
+    $detail = $_.Exception.GetBaseException().Message -replace '[\r\n]+', ' '
+    Write-BluetoothFallbackDiagnostics
+    Write-Output 'BT_SETTINGS_REQUIRED=1'
+    Write-Output ('BT_ERROR=' + $detail)
+    exit 4
+}
+"""
+    return common + tail.replace('__DESIRED__', winrt_state).replace('__OUTPUT__', desired_state)
+
+
 class WinHub:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
@@ -3350,6 +4999,13 @@ class WinHub:
         except Exception:
             log.debug("Could not apply JENNALZHub window icon; keeping the Windows default", exc_info=True)
         self.root.configure(bg=BG, cursor="none")
+        self.ui_scale, self.screen_width, self.screen_height, self.monitor_dpi = _calculate_ui_scale(self.root)
+        try:
+            # Anchor Tk's internal point-to-pixel factor cleanly at 96/72 so
+            # _f(pt) and _s(px) scale together predictably on every Windows DPI.
+            self.root.tk.call("tk", "scaling", 96.0 / 72.0)
+        except Exception:
+            log.debug("Could not set base Tk scaling", exc_info=True)
         self.language = str(_load_winhub_config().get("language", "fr") or "fr").lower()
         if self.language not in ("fr", "en"):
             self.language = "fr"
@@ -3359,6 +5015,9 @@ class WinHub:
         self.overlay_navigation_label: tk.Label | None = None
         self.overlay_language_button: tk.Button | None = None
         self.overlay_language_buttons: dict[str, tk.Button] = {}
+        self.overlay_fixed_labels: list[tuple[tk.Widget, object]] = []
+        self._modal_dialog_open = False
+        self._tk_entry_focused = False
         hide_system_cursors()
         self.root.minsize(800, 520)
         self.root.protocol("WM_DELETE_WINDOW", self.exit_to_desktop)
@@ -3380,6 +5039,8 @@ class WinHub:
         self.overlay_selected = 0
         self.overlay_status_label: tk.Label | None = None
         self.overlay_prev_fg: int | None = None
+        self._overlay_focus_guard_after_id = None
+        self._overlay_focus_generation = 0
         self.selected = 0
         self.cards: list[tuple[float, float, float, float]] = []
         self.last_wifi = "..."
@@ -3497,8 +5158,18 @@ class WinHub:
         self._bt_launch_pending = False
         self._keyboard_hook = None
         self._keyboard_hook_proc = None
+        self._mouse_hook = None
+        self._mouse_hook_proc = None
+        self._input_firewall_active = False
+        self._mouse_lock_active = True
+        self._closing_focus_shield_active = False
+        self._focus_shield_win: tk.Toplevel | None = None
+        self._focus_shield_generation = 0
         self._global_o_key_down = False
+        self._global_o_key_down_at = 0.0
         self._last_ps_toggle_at = 0.0
+        self._ps_first_tap_at = 0.0
+        self._ps_double_tap_window = 0.40
         self._last_o_toggle_at = 0.0
         self._bt_confirm_choice: int = 0  # 0 = OUI, 1 = NON
         self._pc_restore_generation = 0
@@ -3520,6 +5191,13 @@ class WinHub:
         self.ds4windows_last_error = ""
         self.ds4windows_config_missing = False
         self._ds4windows_starting = False
+        self._ds4windows_stopping = False
+        self._ds4_user_disabled = False
+        self._ds4_enforce_off_until = 0.0
+        self._ds4_toggle_lock_until = 0.0
+        self._ds4_off_watchdog_gen = 0
+        self._ds4_paused_by_universal_osk = False
+        self._ds4_paused_by_universal_osk_exe: str | None = None
         # A non-Tk worker hides every DS4Windows top-level window as soon as it
         # appears. This avoids waiting for the Tk timer (which caused a visible flash).
         self._ds4windows_visibility_stop = threading.Event()
@@ -3527,14 +5205,26 @@ class WinHub:
         self.ds4_picker_win: tk.Toplevel | None = None
         self.ds4_picker_list: tk.Listbox | None = None
         self.ds4_picker_path: Path | None = None
+        self.ds4_picker_path_label: tk.Label | None = None
+        self.ds4_picker_hint_label: tk.Label | None = None
         self.ds4_picker_items: list[dict] = []
         self.ds4_picker_selected = 0
         self.json_osk_win: tk.Toplevel | None = None
+        self._json_osk_guard_after_id = None
+        self._pending_universal_osk_target = 0
+        self._pending_universal_osk_after_id = None
+        self._pending_universal_osk_generation = 0
+        self._feishin_config_mtime_ns: int | None = None
         self.json_osk_canvas: tk.Canvas | None = None
         self.json_osk_rows: list[list[str]] = []
         self.json_osk_row = 0
         self.json_osk_col = 0
         self.json_osk_shift = False
+        self.json_osk_symbols = False
+        self.json_osk_mode = "feishin"
+        self.json_osk_target_hwnd: int | None = None
+        self.json_osk_alpha_rows: list[list[str]] = []
+        self.json_osk_symbol_rows: list[list[str]] = []
         self.feishin_notepad_pid = 0
         self.feishin_notepad_path: Path | None = None
         self.feishin_editor_draft_path: Path | None = None
@@ -3566,8 +5256,6 @@ class WinHub:
             log.exception("Aurora background unavailable; using the standard JENNALZHub background")
 
         self.canvas.bind("<Configure>", self.draw)
-        self.canvas.bind("<Button-1>", self.click)
-        self.canvas.bind("<Motion>", self.hover)
 
         self.bind_keys()
         self._install_global_o_hotkey()
@@ -3575,6 +5263,10 @@ class WinHub:
         self._poll_after_id = self.root.after(100, self.poll_controller)
         self._clock_after_id = self.root.after(1000, self._update_clock)
         self.draw()
+        try:
+            self.canvas.focus_set()
+        except tk.TclError:
+            pass
         if self.aurora_bg is not None:
             self._aurora_after_id = self.root.after(1, self._animate_aurora)
         self._feishin_poll_after_id = self.root.after(150, self._poll_feishin_events)
@@ -3591,6 +5283,85 @@ class WinHub:
         self.root.after(1800, self._ensure_autostart_first_run)
         log.info("JENNALZHub initialized (mode=%s, log=%s)", self._active_mode, _get_log_path())
 
+    def _s(self, px: float, minimum: int = 1) -> int:
+        scale = float(getattr(self, "ui_scale", 1.0) or 1.0)
+        return max(minimum, int(round(px * scale)))
+
+    def _f(self, pt: float, minimum: int = 8) -> int:
+        scale = float(getattr(self, "ui_scale", 1.0) or 1.0)
+        return max(minimum, int(round(pt * scale)))
+
+    def _refresh_ui_scale(self, widget: tk.Misc | None = None) -> float:
+        target = widget
+        if target is None:
+            if self._overlay_exists() and self.overlay_win is not None:
+                target = self.overlay_win
+            else:
+                target = self.root
+        scale, mon_w, mon_h, dpi = _calculate_ui_scale(target)
+        self.ui_scale = scale
+        self.screen_width = mon_w
+        self.screen_height = mon_h
+        self.monitor_dpi = dpi
+        return scale
+
+    def _own_window_hwnds(self) -> set[int]:
+        hwnds: set[int] = set()
+        for win in (
+            getattr(self, "root", None),
+            getattr(self, "overlay_win", None),
+            getattr(self, "json_osk_win", None),
+            getattr(self, "ds4_picker_win", None),
+            getattr(self, "kodi_error_win", None),
+            getattr(self, "_focus_shield_win", None),
+        ):
+            if win is None:
+                continue
+            try:
+                if win.winfo_exists():
+                    wid = int(win.winfo_id())
+                    hwnds.add(wid)
+                    top = top_level_hwnd(wid)
+                    if top:
+                        hwnds.add(int(top))
+            except Exception:
+                pass
+        return hwnds
+
+    def _kodi_error_is_open(self) -> bool:
+        try:
+            return self.kodi_error_win is not None and bool(self.kodi_error_win.winfo_exists())
+        except tk.TclError:
+            return False
+
+    def _show_messagebox(self, kind: str, title: str, message: str, *, parent=None):
+        """Show a native dialog without the JENNALZBar focus guard stealing focus."""
+        fn = getattr(messagebox, f"show{kind}", messagebox.showinfo)
+        self._modal_dialog_open = True
+        had_overlay = self._overlay_exists() and self.overlay_win is not None
+        try:
+            if had_overlay:
+                try:
+                    self.overlay_win.attributes("-topmost", False)
+                except tk.TclError:
+                    pass
+            return fn(title, message, parent=parent or (self.overlay_win if had_overlay else self.root))
+        finally:
+            self._modal_dialog_open = False
+            if (
+                not self._closed and not self._exiting_to_desktop
+                and self._overlay_exists() and self.overlay_win is not None
+                and not self._ds4_picker_is_open() and not self._json_osk_is_open()
+            ):
+                try:
+                    self._raise_overlay(self.overlay_win, activate=True)
+                except Exception:
+                    pass
+
+    def _register_overlay_label(self, widget: tk.Widget, text_provider) -> tk.Widget:
+        self.overlay_fixed_labels.append((widget, text_provider))
+        return widget
+
     def _t(self, value: str) -> str:
         """Translate canonical French UI strings for the selected interface language."""
         if getattr(self, "language", "fr") == "en":
@@ -3601,8 +5372,46 @@ class WinHub:
         """Compatibility toggle used by the home-screen language hitbox."""
         self._set_language("en" if getattr(self, "language", "fr") == "fr" else "fr")
 
+    def _refresh_overlay_language_in_place(self) -> None:
+        """Update only visible text on JENNALZBar without destroying, moving, or resizing widgets."""
+        if not self._overlay_exists():
+            return
+        if self.overlay_title_label is not None and self.overlay_title_label.winfo_exists():
+            self.overlay_title_label.configure(text=self._t("JENNALZBar"))
+        if self.overlay_close_label is not None and self.overlay_close_label.winfo_exists():
+            hint = "PS / O : FERMER"
+            self.overlay_close_label.configure(text=self._t(hint))
+        if self.overlay_navigation_label is not None and self.overlay_navigation_label.winfo_exists():
+            hint = "← / → : DÉPLACER   •   ✕ : VALIDER"
+            self.overlay_navigation_label.configure(text=self._t(hint))
+        self._refresh_overlay_language_controls()
+        for widget, provider in list(self.overlay_fixed_labels):
+            try:
+                if widget.winfo_exists():
+                    new_text = provider() if callable(provider) else self._t(str(provider))
+                    widget.configure(text=new_text)
+            except tk.TclError:
+                pass
+        for item in self.overlay_items:
+            sub_fn = item.get("sub_fn")
+            if callable(sub_fn):
+                try:
+                    item["sub"] = str(sub_fn())
+                except Exception:
+                    pass
+        try:
+            if self.overlay_brightness_label is not None and self.overlay_brightness_label.winfo_exists():
+                locked = not self._is_pc_mode_desktop()
+                self.overlay_brightness_label.configure(
+                    text=self._t("100% FIXE") if locked else f"{self._t('LUM :')} {self.brightness_percent}%"
+                )
+        except tk.TclError:
+            pass
+        self._highlight_overlay_btn()
+        self._refresh_feishin_overlay()
+
     def _set_language(self, language: str) -> None:
-        """Select French or English explicitly and refresh the current surface."""
+        """Select French or English explicitly without moving or resizing any controls."""
         language = str(language).lower().strip()
         if language not in ("fr", "en"):
             return
@@ -3617,29 +5426,7 @@ class WinHub:
         except Exception:
             log.debug("Could not redraw Hub after language switch", exc_info=True)
         if self._overlay_exists():
-            page = self.overlay_page
-            if self.overlay_title_label is not None and self.overlay_title_label.winfo_exists():
-                self.overlay_title_label.configure(text=self._t("JENNALZHub  •  BARRE RAPIDE"))
-            if self.overlay_close_label is not None and self.overlay_close_label.winfo_exists():
-                hint = "PS / O : FERMER" if self._active_mode == "hub" else "PS / SOURIS : FERMER"
-                self.overlay_close_label.configure(text=self._t(hint))
-            if self.overlay_navigation_label is not None and self.overlay_navigation_label.winfo_exists():
-                hint = ("← / → : DÉPLACER   •   ✕ : VALIDER" if self._active_mode == "hub"
-                        else "DUALSENSE : NAVIGUER   •   SOURIS : FERMER")
-                self.overlay_navigation_label.configure(text=self._t(hint))
-            self._refresh_overlay_language_controls()
-            if page == "main":
-                self._show_overlay_main()
-            elif page == "music":
-                self._show_overlay_music()
-            elif page == "bluetooth":
-                self._show_overlay_bluetooth()
-            elif page == "bt-confirm":
-                self._show_bt_confirm_prompt()
-            elif page == "shutdown-confirm":
-                self._show_overlay_shutdown_confirm()
-            else:
-                self._highlight_overlay_btn()
+            self._refresh_overlay_language_in_place()
 
     def _refresh_overlay_language_controls(self) -> None:
         """Keep the explicit EN and FR header buttons visually synchronized."""
@@ -3687,7 +5474,8 @@ class WinHub:
         try:
             with Image.open(path) as image:
                 image = image.convert("RGBA")
-                image.thumbnail((62, 62), Image.Resampling.LANCZOS)
+                scale = getattr(self, "ui_scale", 1.0)
+                image.thumbnail((max(36, int(62 * scale)), max(36, int(62 * scale))), Image.Resampling.LANCZOS)
                 self.brand_logo_photo = ImageTk.PhotoImage(image)
             log.info("JENNALZHub logo loaded: %s", path)
         except Exception:
@@ -3736,7 +5524,8 @@ class WinHub:
     def _manage_autostart(self) -> None:
         """Explain that pre-desktop launch is controlled by the reversible installer shell option."""
         try:
-            messagebox.showinfo(
+            self._show_messagebox(
+                "info",
                 "JENNALZHub — Démarrage",
                 self._t("Le démarrage avant le bureau est géré par Shell Mode dans l'installateur. Pour revenir au bureau Windows, utilise le raccourci Restore Windows Explorer."),
                 parent=self.root,
@@ -3744,13 +5533,9 @@ class WinHub:
         except Exception:
             log.exception("Could not show Shell Mode startup guidance")
 
-    def bind_keys(self) -> None:
-        """Keyboard controls belong to the JENNALZHub home screen only.
 
-        PC MODE, TV MODE and CONSOLE MODE leave keyboard input to Windows,
-        Kodi and Playnite. DualSense polling remains independent and continues
-        to operate the Hub/WinBar in every mode.
-        """
+    def bind_keys(self) -> None:
+        """Bind keyboard controls even when a child Tk widget owns focus."""
         def hub_only(callback):
             def dispatch(event=None):
                 if self._active_mode != "hub" or self._pc_mode_transitioning:
@@ -3763,10 +5548,17 @@ class WinHub:
         self.root.bind("<F11>", hub_only(lambda _e: self.toggle_fullscreen()))
         self.root.bind("<b>", hub_only(lambda _e: self.open_bluetooth_settings()))
         self.root.bind("<B>", hub_only(lambda _e: self.open_bluetooth_settings()))
-        self.root.bind("<m>", hub_only(lambda _e: self.toggle_background_music()))
-        self.root.bind("<M>", hub_only(lambda _e: self.toggle_background_music()))
-        self.root.bind("<o>", hub_only(lambda _e: self.toggle_console_overlay()))
-        self.root.bind("<O>", hub_only(lambda _e: self.toggle_console_overlay()))
+        def hub_o_key(event=None):
+            widget = getattr(event, "widget", None)
+            if isinstance(widget, (tk.Entry, tk.Text)):
+                return None
+            if self._active_mode != "hub" or self._pc_mode_transitioning:
+                return None
+            self._on_global_o_hotkey()
+            return "break"
+
+        self.root.bind("<o>", hub_o_key)
+        self.root.bind("<O>", hub_o_key)
         self.root.bind("<p>", hub_only(lambda _e: self.bring_playnite_to_front()))
         self.root.bind("<P>", hub_only(lambda _e: self.bring_playnite_to_front()))
         self.root.bind("<a>", hub_only(lambda _e: self._manage_autostart()))
@@ -3777,10 +5569,44 @@ class WinHub:
         self.root.bind("<Right>", hub_only(lambda _e: self._on_move(1)))
         self.root.bind("<Up>", hub_only(lambda _e: self._on_move(-1)))
         self.root.bind("<Down>", hub_only(lambda _e: self._on_move(1)))
-        self.root.bind("<Return>", hub_only(self._on_enter))
+        self.root.bind("<Return>", self._dispatch_home_enter)
+        self.root.bind("<KP_Enter>", self._dispatch_home_enter)
         self.root.bind("1", hub_only(lambda _e: self._on_quick(0)))
         self.root.bind("2", hub_only(lambda _e: self._on_quick(1)))
         self.root.bind("3", hub_only(lambda _e: self._on_quick(2)))
+        try:
+            self.canvas.bind("<Return>", self._dispatch_home_enter)
+            self.canvas.bind("<KP_Enter>", self._dispatch_home_enter)
+            self.canvas.bind("<space>", hub_only(self._on_enter))
+            self.canvas.bind("<KeyPress>", lambda _e: self.canvas.focus_set())
+        except Exception:
+            log.debug("Could not bind Enter/keypad Enter on the home canvas", exc_info=True)
+        # bind_all catches Return even if focus is temporarily on a non-editable
+        # child widget. The dispatcher explicitly ignores PC mode, overlays,
+        # the Feishin editor and native Bluetooth/system dialogs.
+        try:
+            self.root.bind_all("<Return>", self._dispatch_home_enter, add="+")
+            self.root.bind_all("<KP_Enter>", self._dispatch_home_enter, add="+")
+            self.root.bind_all("<FocusIn>", lambda e: setattr(self, "_tk_entry_focused", isinstance(getattr(e, "widget", None), (tk.Entry, tk.Text))), add="+")
+            self.root.bind_all("<FocusOut>", lambda _e: setattr(self, "_tk_entry_focused", False), add="+")
+        except Exception:
+            log.exception("Could not install application-wide Return/KP_Enter bindings")
+
+    def _dispatch_home_enter(self, event=None):
+        """Make Return/KP_Enter perform exactly the same home-card action as Cross."""
+        if self._closed or self._active_mode != "hub" or self._pc_mode_transitioning or self.launching_text:
+            return None
+        if self._overlay_exists() or self._json_osk_is_open() or self._ds4_picker_is_open():
+            return None
+        if self.bluetooth_settings_active or self._external_system_dialog_foreground():
+            return None
+        try:
+            self.canvas.focus_set()
+        except tk.TclError:
+            pass
+        log.info("Keyboard Return/KP_Enter validated selected home card (index=%s)", self.selected)
+        self._on_enter()
+        return "break"
 
     def _start_background_music(self) -> None:
         if pygame is None:
@@ -3921,9 +5747,10 @@ class WinHub:
         return "break"
 
     def _on_enter(self):
+        """Same action as DualSense Cross on the current Hub/Quick Bar selection."""
         if self._overlay_exists():
             self.activate_overlay()
-        elif not self.launching_text:
+        elif not self.launching_text and self._active_mode == "hub":
             self.activate()
         return "break"
 
@@ -3977,71 +5804,291 @@ class WinHub:
             if not self.root.winfo_exists():
                 return False
             root_hwnd = top_level_hwnd(int(self.root.winfo_id()))
-            return bool(root_hwnd and get_foreground_window() == root_hwnd)
+            fg_root = top_level_hwnd(get_foreground_window())
+            return bool(root_hwnd and fg_root == root_hwnd)
         except tk.TclError:
             return False
 
+    def _hub_should_accept_input(self) -> bool:
+        if self._active_mode != "hub":
+            return False
+        if (
+            self.launching_text
+            or self.bluetooth_settings_active
+            or self._kodi_error_is_open()
+            or getattr(self, "_modal_dialog_open", False)
+            or getattr(self, "_pc_mode_transitioning", False)
+            or self._external_system_dialog_foreground()
+        ):
+            return False
+        try:
+            return bool(self.root.winfo_exists() and self.root.winfo_viewable())
+        except tk.TclError:
+            return False
+
+    def _sync_input_firewall_state(self) -> bool:
+        active = bool(
+            self._overlay_exists()
+            or self._json_osk_is_open()
+            or self._ds4_picker_is_open()
+            or self._kodi_error_is_open()
+            or getattr(self, "_closing_focus_shield_active", False)
+        )
+        self._input_firewall_active = active
+        self._mouse_lock_active = bool(
+            not getattr(self, "_closed", False)
+            and not getattr(self, "_exiting_to_desktop", False)
+            and not getattr(self, "bluetooth_settings_active", False)
+            and (
+                getattr(self, "_active_mode", "hub") in ("hub", "tv", "console")
+                or bool(getattr(self, "_pc_mode_transitioning", False))
+                or active
+            )
+        )
+        return active
+
+    def _cancel_focus_shield(self) -> None:
+        self._focus_shield_generation = int(getattr(self, "_focus_shield_generation", 0)) + 1
+        self._closing_focus_shield_active = False
+        shield = getattr(self, "_focus_shield_win", None)
+        self._focus_shield_win = None
+        if shield is not None:
+            try:
+                if shield.winfo_exists():
+                    shield.destroy()
+            except tk.TclError:
+                pass
+        self._sync_input_firewall_state()
+
+    def _engage_closing_focus_shield(self) -> int:
+        """Create an invisible off-screen focus shield so background apps never get focus mid-press."""
+        self._cancel_focus_shield()
+        self._focus_shield_generation = int(getattr(self, "_focus_shield_generation", 0)) + 1
+        generation = self._focus_shield_generation
+        self._closing_focus_shield_active = True
+        self._sync_input_firewall_state()
+        try:
+            shield = tk.Toplevel(self.root)
+            self._focus_shield_win = shield
+            shield.overrideredirect(True)
+            try:
+                shield.attributes("-alpha", 0.0)
+            except tk.TclError:
+                pass
+            shield.attributes("-topmost", True)
+            shield.geometry("1x1+-32000+-32000")
+            shield.update_idletasks()
+            if IS_WINDOWS:
+                hwnd = top_level_hwnd(int(shield.winfo_id())) or int(shield.winfo_id())
+                if hwnd:
+                    user32.SetForegroundWindow(wintypes.HWND(hwnd))
+                    user32.SetFocus(wintypes.HWND(hwnd))
+            shield.focus_force()
+        except Exception:
+            self._focus_shield_win = None
+            log.debug("Could not activate invisible closing focus shield", exc_info=True)
+        return generation
+
+    @staticmethod
+    def _closing_keys_pressed() -> bool:
+        if not IS_WINDOWS:
+            return False
+        try:
+            for vk in (VK_RETURN, VK_SPACE, VK_ESCAPE, VK_O, VK_LBUTTON):
+                if user32.GetAsyncKeyState(vk) & 0x8000:
+                    return True
+        except Exception:
+            pass
+        return False
+
+    def _restore_target_after_input_release(
+        self,
+        target_hwnd: int | None,
+        *,
+        use_focus_input: bool = False,
+        fallback_callback=None,
+        after_callback=None,
+        shield_gen: int | None = None,
+        min_hold_sec: float = 0.16,
+        max_wait_sec: float = 0.72,
+    ) -> None:
+        """Keep the focus shield active until buttons/keys are released, then restore target focus cleanly."""
+        if shield_gen is None:
+            shield_gen = self._engage_closing_focus_shield()
+        started_at = time.monotonic()
+
+        def step() -> None:
+            if self._closed or self._exiting_to_desktop:
+                self._cancel_focus_shield()
+                return
+            if shield_gen != self._focus_shield_generation:
+                return
+            elapsed = time.monotonic() - started_at
+            pad_neutral = self.pad.are_inputs_neutral()
+            keys_down = self._closing_keys_pressed()
+            if (elapsed >= min_hold_sec and pad_neutral and not keys_down) or elapsed >= max_wait_sec:
+                self.pad.sync_neutral_baseline()
+                self._dir_hold = 0
+                self._dir_repeat_at = 0.0
+                if target_hwnd and _hwnd_is_valid(target_hwnd):
+                    resolved = int(top_level_hwnd(target_hwnd) or target_hwnd)
+                    if use_focus_input:
+                        focus_hwnd_for_input(resolved)
+                    else:
+                        bring_hwnd_to_front(resolved)
+                elif callable(fallback_callback):
+                    try:
+                        fallback_callback()
+                    except Exception:
+                        log.debug("Focus-shield fallback callback failed", exc_info=True)
+                self._cancel_focus_shield()
+                if callable(after_callback):
+                    try:
+                        after_callback()
+                    except Exception:
+                        log.debug("Focus-shield after_callback failed", exc_info=True)
+                return
+            try:
+                self.root.after(25, step)
+            except tk.TclError:
+                self._cancel_focus_shield()
+
+        try:
+            self.root.after(25, step)
+        except tk.TclError:
+            self._cancel_focus_shield()
+            if callable(after_callback):
+                try:
+                    after_callback()
+                except Exception:
+                    log.debug("Focus-shield after_callback failed", exc_info=True)
+
     def _install_global_o_hotkey(self) -> None:
-        """Rend O accessible depuis les fenêtres système sans intercepter la saisie ordinaire."""
-        if not IS_WINDOWS or self._keyboard_hook:
+        """Rend O accessible et isole les injections externes quand JENNALZBar / OSK est ouvert."""
+        if not IS_WINDOWS:
             return
         if HOOKPROC is None or KBDLLHOOKSTRUCT is None:
             return
 
-        def hook_callback(code, w_param, l_param):
-            try:
-                if code == HC_ACTION:
-                    event = ctypes.cast(
-                        l_param, ctypes.POINTER(KBDLLHOOKSTRUCT),
-                    ).contents
-                    if event.vkCode == VK_O and not (event.flags & LLKHF_INJECTED):
-                        if w_param in (WM_KEYDOWN, WM_SYSKEYDOWN):
-                            first_press = not self._global_o_key_down
-                            self._global_o_key_down = True
-                            # O belongs to JENNALZHub only while its own home screen
-                            # (or a Hub-owned Bluetooth/system dialog) is active.
-                            # In PC/TV/Console mode, let Windows/Kodi/Playnite
-                            # receive the physical O key without interception.
-                            capture_o = (
-                                self._active_mode == "hub"
-                                and (
-                                    self.bluetooth_settings_active
-                                    or self._external_system_dialog_foreground()
-                                )
-                            )
-                            if (
-                                first_press and capture_o
-                                and not self._closed
-                                and not self._exiting_to_desktop
-                                and not self._pc_mode_transitioning
+        if not self._keyboard_hook:
+            def hook_callback(code, w_param, l_param):
+                try:
+                    if code == HC_ACTION:
+                        event = ctypes.cast(
+                            l_param, ctypes.POINTER(KBDLLHOOKSTRUCT),
+                        ).contents
+                        injected = bool(event.flags & LLKHF_INJECTED)
+                        from_jennalz_osk = bool(injected and int(event.dwExtraInfo) == JENNALZ_OSK_EXTRA_INFO)
+                        firewall_on = bool(
+                            getattr(self, "_input_firewall_active", False)
+                            or getattr(self, "_closing_focus_shield_active", False)
+                        )
+                        if firewall_on and injected and not from_jennalz_osk:
+                            # Block synthetic keyboard injections (e.g. DS4Windows / Steam Desktop)
+                            # while JENNALZBar, Controller OSK, or the closing shield is active.
+                            return 1
+                        if getattr(self, "_closing_focus_shield_active", False) and not from_jennalz_osk:
+                            if event.vkCode in (
+                                VK_RETURN, VK_SPACE, VK_ESCAPE, VK_BACK, VK_TAB,
+                                VK_LEFT, VK_UP, VK_RIGHT, VK_DOWN, VK_O,
                             ):
-                                try:
-                                    self.root.after(0, self._on_global_o_hotkey)
-                                except tk.TclError:
-                                    pass
-                            if capture_o:
                                 return 1
-                        elif w_param in (WM_KEYUP, WM_SYSKEYUP):
-                            self._global_o_key_down = False
-            except Exception:
-                log.debug("Global O hotkey callback failed", exc_info=True)
-            return user32.CallNextHookEx(self._keyboard_hook, code, w_param, l_param)
+                        if event.vkCode == VK_O and not injected:
+                            if w_param in (WM_KEYDOWN, WM_SYSKEYDOWN):
+                                now_hook = time.monotonic()
+                                if self._global_o_key_down:
+                                    stale = (now_hook - float(getattr(self, "_global_o_key_down_at", 0.0) or 0.0)) > 1.2
+                                    if stale:
+                                        self._global_o_key_down = False
+                                first_press = not self._global_o_key_down
+                                self._global_o_key_down = True
+                                self._global_o_key_down_at = now_hook
+                                # O toggles JENNALZBar everywhere unless typing into an
+                                # internal Entry (e.g. Music filter) or the controller OSK.
+                                osk_open = self._json_osk_is_open()
+                                capture_o = (
+                                    not osk_open
+                                    and not self._tk_entry_focused
+                                    and not self._ds4_picker_is_open()
+                                    and (
+                                        self._overlay_exists()
+                                        or self._active_mode in ("hub", "pc", "tv", "console")
+                                    )
+                                )
+                                if (
+                                    first_press and capture_o
+                                    and not self._closed
+                                    and not self._exiting_to_desktop
+                                    and not self._pc_mode_transitioning
+                                ):
+                                    try:
+                                        self.root.after(0, self._on_global_o_hotkey)
+                                    except tk.TclError:
+                                        pass
+                                if capture_o:
+                                    return 1
+                            elif w_param in (WM_KEYUP, WM_SYSKEYUP):
+                                self._global_o_key_down = False
+                                self._global_o_key_down_at = 0.0
+                except Exception:
+                    log.debug("Global O hotkey / input firewall callback failed", exc_info=True)
+                return user32.CallNextHookEx(self._keyboard_hook, code, w_param, l_param)
 
-        try:
-            self._keyboard_hook_proc = HOOKPROC(hook_callback)
-            module = kernel32.GetModuleHandleW(None)
-            self._keyboard_hook = user32.SetWindowsHookExW(
-                WH_KEYBOARD_LL, self._keyboard_hook_proc, module, 0,
-            )
-            if self._keyboard_hook:
-                log.info("Global O hotkey installed (Windows popups, Bluetooth flow and PC desktop)")
-            else:
-                log.warning("Could not install Bluetooth global O hotkey (error=%s)", ctypes.get_last_error())
+            try:
+                self._keyboard_hook_proc = HOOKPROC(hook_callback)
+                module = kernel32.GetModuleHandleW(None)
+                self._keyboard_hook = user32.SetWindowsHookExW(
+                    WH_KEYBOARD_LL, self._keyboard_hook_proc, module, 0,
+                )
+                if self._keyboard_hook:
+                    log.info("Global O hotkey + keyboard input firewall installed")
+                else:
+                    log.warning("Could not install global keyboard hook (error=%s)", ctypes.get_last_error())
+                    self._keyboard_hook_proc = None
+            except Exception:
+                self._keyboard_hook = None
                 self._keyboard_hook_proc = None
-        except Exception:
-            self._keyboard_hook = None
-            self._keyboard_hook_proc = None
-            log.exception("Could not install Bluetooth global O hotkey")
+                log.exception("Could not install global keyboard hook")
+
+        if not self._mouse_hook and MSLLHOOKSTRUCT is not None:
+            def mouse_hook_callback(code, w_param, l_param):
+                try:
+                    if code == HC_ACTION:
+                        if getattr(self, "_closed", False) or getattr(self, "_exiting_to_desktop", False):
+                            return user32.CallNextHookEx(self._mouse_hook, code, w_param, l_param)
+                        if getattr(self, "_mouse_lock_active", False):
+                            # Zero mouse movement, hover, scroll or clicks in Hub, JENNALZBar,
+                            # TV Mode (Kodi), Console Mode (Playnite), Controller OSK & DS4 Picker.
+                            return 1
+                        firewall_on = bool(
+                            getattr(self, "_input_firewall_active", False)
+                            or getattr(self, "_closing_focus_shield_active", False)
+                        )
+                        if firewall_on:
+                            event = ctypes.cast(
+                                l_param, ctypes.POINTER(MSLLHOOKSTRUCT),
+                            ).contents
+                            if event.flags & LLMHF_INJECTED:
+                                return 1
+                except Exception:
+                    log.debug("Mouse input firewall callback failed", exc_info=True)
+                return user32.CallNextHookEx(self._mouse_hook, code, w_param, l_param)
+
+            try:
+                self._mouse_hook_proc = HOOKPROC(mouse_hook_callback)
+                module = kernel32.GetModuleHandleW(None)
+                self._mouse_hook = user32.SetWindowsHookExW(
+                    WH_MOUSE_LL, self._mouse_hook_proc, module, 0,
+                )
+                if self._mouse_hook:
+                    log.info("Low-level injected-mouse input firewall installed")
+                else:
+                    log.warning("Could not install mouse input firewall (error=%s)", ctypes.get_last_error())
+                    self._mouse_hook_proc = None
+            except Exception:
+                self._mouse_hook = None
+                self._mouse_hook_proc = None
+                log.exception("Could not install mouse input firewall")
 
     def _uninstall_global_o_hotkey(self) -> None:
         if IS_WINDOWS and self._keyboard_hook:
@@ -4050,8 +6097,16 @@ class WinHub:
                 log.info("Global O hotkey removed")
             except Exception:
                 log.exception("Could not remove Bluetooth global O hotkey")
+        if IS_WINDOWS and getattr(self, "_mouse_hook", None):
+            try:
+                user32.UnhookWindowsHookEx(self._mouse_hook)
+                log.info("Mouse input firewall removed")
+            except Exception:
+                log.exception("Could not remove mouse input firewall")
         self._keyboard_hook = None
         self._keyboard_hook_proc = None
+        self._mouse_hook = None
+        self._mouse_hook_proc = None
         self._global_o_key_down = False
 
     def _external_system_dialog_foreground(self) -> bool:
@@ -4071,49 +6126,55 @@ class WinHub:
             )
         )
 
+
     def _on_global_o_hotkey(self) -> None:
-        if (
-            self._closed or self._exiting_to_desktop or self._pc_mode_transitioning
-            or self._active_mode != "hub"
-        ):
+        if self._closed or self._exiting_to_desktop or self._pc_mode_transitioning:
+            return
+        if self._json_osk_is_open() or self._ds4_picker_is_open() or self._tk_entry_focused:
             return
         now = time.monotonic()
-        if now - self._last_o_toggle_at < 0.35:
+        if now - self._last_o_toggle_at < 0.22:
             return
         self._last_o_toggle_at = now
-        log.info("Global O hotkey activated (mode=%s, bluetooth=%s)", self._active_mode, self.bluetooth_settings_active)
+        log.info("Global O shortcut toggled JENNALZBar (mode=%s, bluetooth=%s, overlay=%s)",
+                 self._active_mode, self.bluetooth_settings_active, self._overlay_exists())
         try:
             self._play_ui_sound("click")
-            if self._overlay_exists() and self.overlay_page == "bt-confirm":
-                self._bt_confirm_no()
-            else:
-                self.toggle_console_overlay(play_sound=False)
+            # O is an explicit Quick Bar toggle in every app mode. Closing from
+            # a confirmation page cancels that page and restores the previous
+            # foreground window; it never confirms an action.
+            self.toggle_console_overlay(play_sound=False)
         except Exception:
-            log.exception("Global O could not open/close WinBar; JENNALZHub remains active")
+            log.exception("Global O could not toggle JENNALZBar")
+
 
     def _on_ps_button(self) -> None:
-        """Open/close WinBar from the DualSense PS button in every mode."""
+        """Open/close JENNALZBar only after the PS double-tap recognizer accepts it."""
         if self._closed or self._exiting_to_desktop or self._pc_mode_transitioning:
             return
         now = time.monotonic()
-        if now - self._last_ps_toggle_at < 0.45:
-            log.debug("DualSense PS press ignored by debounce")
+        if now - self._last_ps_toggle_at < 0.03:
+            log.debug("DualSense PS double-tap toggle ignored by short debounce")
             return
         self._last_ps_toggle_at = now
-        log.info(
-            "DualSense PS button: WinBar toggle requested (mode=%s, bluetooth=%s, overlay=%s)",
-            self._active_mode, self.bluetooth_settings_active, self._overlay_exists(),
-        )
+        log.info("DualSense PS double-tap: JENNALZBar toggle (mode=%s, overlay=%s)",
+                 self._active_mode, self._overlay_exists())
         try:
-            # The PS shortcut had lost its original click sound when the
-            # Bluetooth-safe overlay path was introduced. Play it exactly once.
             self._play_ui_sound("click")
-            if self.bluetooth_settings_active and self._overlay_exists() and self.overlay_page == "bt-confirm":
-                self._bt_confirm_no()
-            else:
-                self.toggle_console_overlay(play_sound=False)
+            if self._json_osk_is_open():
+                if getattr(self, "json_osk_mode", "feishin") == "universal":
+                    self._close_json_osk()
+                else:
+                    self._discard_feishin_json_and_close()
+                return
+            if self._ds4_picker_is_open():
+                self._close_ds4_picker()
+                return
+            # A double PS always closes JENNALZBar. Closing an OUI/NON page
+            # cancels it; it never confirms the pending Bluetooth action.
+            self.toggle_console_overlay(play_sound=False)
         except Exception:
-            log.exception("DualSense PS could not open/close WinBar; JENNALZHub remains active")
+            log.exception("DualSense PS double-tap could not toggle JENNALZBar")
 
     def _find_bluetooth_dialog_hwnd(self) -> int | None:
         """Repère uniquement le vrai dialogue « Ajouter un appareil ».
@@ -4404,7 +6465,7 @@ class WinHub:
             # do not activate it from the timer (controller focus stays stable).
             try:
                 if self.overlay_win is not None and self.overlay_win.winfo_exists():
-                    self._raise_overlay(self.overlay_win, activate=False)
+                    self._raise_overlay(self.overlay_win, activate=True)
             except tk.TclError:
                 log.debug("WinBar disappeared during Bluetooth focus monitoring", exc_info=True)
             self._schedule_bluetooth_focus_monitor(500)
@@ -4489,38 +6550,42 @@ class WinHub:
         if not self._overlay_exists() or self.overlay_body is None:
             return
 
-        tk.Label(
-            self.overlay_body,
-            text=self._t("CONFIRMER L'ACTION ?"),
-            bg="#0D1424",
-            fg=MINT,
-            font=("Segoe UI", 12, "bold"),
-        ).pack(pady=(8, 2))
+        self._register_overlay_label(
+            tk.Label(
+                self.overlay_body,
+                text=self._t("CONFIRMER L'ACTION ?"),
+                bg="#0D1424",
+                fg=MINT,
+                font=("Segoe UI", self._f(13, 10), "bold"),
+            ),
+            "CONFIRMER L'ACTION ?",
+        ).pack(pady=(self._s(8), self._s(2)))
 
-        tk.Label(
-            self.overlay_body,
-            text=self._t("← / → ou Stick : choisir OUI / NON   •   ✕ : valider   •   ○ / Échap / PS / O : annuler"),
-            bg="#0D1424",
-            fg=MUTED,
-            font=("Segoe UI", 9),
-        ).pack(pady=(0, 10))
+        self._register_overlay_label(
+            tk.Label(
+                self.overlay_body,
+                text=self._t("← / → ou Stick : choisir OUI / NON   •   ✕ : valider   •   ○ / Échap / PS / O : annuler"),
+                bg="#0D1424",
+                fg=MUTED,
+                font=("Segoe UI", self._f(10, 8)),
+            ),
+            "← / → ou Stick : choisir OUI / NON   •   ✕ : valider   •   ○ / Échap / PS / O : annuler",
+        ).pack(pady=(0, self._s(10)))
 
         row = tk.Frame(self.overlay_body, bg="#0D1424")
-        row.pack(pady=(2, 8))
+        self._prepare_overlay_button_row(row, 2, pady=(2, 8))
 
         self._add_overlay_button(
             row, "OUI", "Valider la sélection", self._bt_confirm_yes,
             width=17, compact=True, normal_bg="#18373D", active_bg="#255761",
-            button_pady=9,
         )
         self._add_overlay_button(
             row, "NON", "Annuler", self._bt_confirm_no,
             width=17, compact=True, normal_bg="#4A1B2A", active_bg="#7A2943",
-            button_pady=9,
         )
 
         self.overlay_selected = 0  # OUI sélectionné par défaut ; gauche/droite ou stick pour choisir.
-        self._set_overlay_geometry(980, 265)
+        self._set_overlay_geometry(980, 290)
         self._highlight_overlay_btn()
         if self.overlay_win is not None:
             self._raise_overlay(self.overlay_win, activate=True)
@@ -4557,7 +6622,9 @@ class WinHub:
         log.info("Bluetooth confirmation: NON / cancel selected (target=%s)", target_hwnd)
         self._schedule_bluetooth_focus_monitor(350)
 
+
     def _handle_direction(self, direction: int) -> None:
+        """Route controller direction exclusively to the currently visible Hub surface."""
         if direction == 0:
             return
         if self._json_osk_is_open():
@@ -4572,6 +6639,8 @@ class WinHub:
                 self._ds4_picker_open_selected()
             return
         if self._overlay_exists():
+            # Critical invariant: once JENNALZBar exists, no direction is ever
+            # forwarded to Kodi, Playnite, GeForce NOW, Explorer or Settings.
             self.move_overlay(-1 if direction in (-1, -2) else 1)
             return
         if self.launching_text:
@@ -4581,22 +6650,24 @@ class WinHub:
             or self.bluetooth_add_dialog_hwnd is not None
             or self.bluetooth_settings_hwnd is not None
         ):
-            # Pairing dialogs do not consistently expose a native gamepad API;
-            # route real arrow keys only while the Windows pairing flow owns focus.
             keymap = {-1: VK_LEFT, 1: VK_RIGHT, -2: VK_UP, 2: VK_DOWN}
             sent = send_key_press(keymap[direction])
-            log.debug(
-                "Bluetooth DualSense navigation: direction=%s, virtual_key=0x%02X, sent=%s, dialog=%s",
-                direction, keymap[direction], sent, self.bluetooth_add_dialog_hwnd,
-            )
-        elif self._mode_app_is_foreground():
-            # Kodi and Playnite read the DualSense natively. Do not inject a
-            # second keyboard event; it makes menus skip or move unpredictably.
+            log.debug("Bluetooth DualSense navigation: direction=%s, VK=0x%02X, sent=%s, dialog=%s",
+                      direction, keymap[direction], sent, self.bluetooth_add_dialog_hwnd)
             return
-        elif self._hub_is_foreground():
+        if self._mode_app_is_foreground():
+            # Kodi/Playnite consume the physical controller natively. Never
+            # synthesize a second key event while the app owns the foreground.
+            return
+        if self._hub_is_foreground():
+            self.move(-1 if direction in (-1, -2) else 1)
+        elif self._hub_should_accept_input():
+            self._bring_hub_to_front_now()
             self.move(-1 if direction in (-1, -2) else 1)
 
+
     def _handle_confirm(self) -> None:
+        """Cross validates only the topmost JENNALZHub surface."""
         if self._json_osk_is_open():
             self._activate_json_osk_key()
             return
@@ -4611,44 +6682,89 @@ class WinHub:
         if self.bluetooth_settings_active and (
             self._bluetooth_settings_is_foreground() or self.bluetooth_settings_hwnd is not None
         ):
-            log.info("Bluetooth controller CROSS: opening OUI/NON confirmation")
+            log.info("Bluetooth controller CROSS: opening JENNALZHub OUI/NON confirmation")
             self._show_bt_confirm_prompt()
-        elif self._mode_app_is_foreground():
-            # Let Kodi/Playnite consume Cross through their native controller API.
             return
-        elif self._hub_is_foreground():
+        if self._mode_app_is_foreground():
+            return
+        if self._hub_is_foreground():
+            self.activate()
+        elif self._hub_should_accept_input():
+            self._bring_hub_to_front_now()
             self.activate()
 
+
     def _handle_back(self) -> None:
+        """Circle is a local Back action; it never sends Escape behind JENNALZBar."""
         if self._json_osk_is_open():
-            self._discard_feishin_json_and_close()
+            if getattr(self, "json_osk_mode", "feishin") == "universal":
+                self._close_json_osk()
+            else:
+                self._discard_feishin_json_and_close()
             return
         if self._ds4_picker_is_open():
             self._ds4_picker_parent()
             return
         if self._overlay_exists():
-            if self.overlay_page == "bt-confirm":
-                self._bt_confirm_no()
-            elif self.overlay_page == "shutdown-confirm":
-                self._show_overlay_main()
-            else:
-                self.toggle_console_overlay(play_sound=False)
+            # Circle is the explicit close trigger for JENNALZBar in every
+            # mode. Closing a nested OUI/NON or shutdown prompt cancels it.
+            self.toggle_console_overlay(play_sound=False)
             return
         if self.bluetooth_settings_active and (
-            self._bluetooth_settings_is_foreground() or self.bluetooth_settings_hwnd is not None
+            self._bluetooth_settings_is_foreground() or self.bluetooth_add_dialog_hwnd is not None
+            or self.bluetooth_settings_hwnd is not None
         ):
             sent = send_key_press(0x1B)
-            log.info("Bluetooth controller CIRCLE: Escape forwarded (sent=%s)", sent)
+            log.info("Bluetooth controller CIRCLE: Escape forwarded to active pairing flow (sent=%s)", sent)
             if self.bluetooth_settings_hide_method == "SAME_WINDOW":
-                # Esc ferme d'abord le panneau d'ajout intégré ; ferme ensuite
-                # la fenêtre Paramètres afin de revenir complètement au Hub.
                 try:
                     self.root.after(300, self.close_bluetooth_settings)
                 except tk.TclError:
                     pass
-        elif self._mode_app_is_foreground():
-            # Kodi/Playnite own Circle/Back natively; do not send Escape globally.
             return
+        # Kodi / Playnite own Circle natively when JENNALZBar is closed.
+
+
+    def _accept_ps_double_tap(self, now: float) -> bool:
+        """Accept only two distinct PS press edges within 400 ms.
+
+        A long hold creates one edge only and is deliberately ignored, allowing
+        the user to hold PS to power off the DualSense without opening JENNALZBar.
+        """
+        first = float(getattr(self, "_ps_first_tap_at", 0.0) or 0.0)
+        window = float(getattr(self, "_ps_double_tap_window", 0.40) or 0.40)
+        if first and 0.0 <= now - first < 0.045:
+            return False
+        if first and 0.045 <= now - first < window:
+            self._ps_first_tap_at = 0.0
+            log.info("DualSense PS double-tap accepted (interval=%.3fs)", now - first)
+            self._on_ps_button()
+            return True
+        self._ps_first_tap_at = now
+        log.debug("DualSense PS single tap ignored; waiting %.2fs for second press", window)
+        return False
+
+    def _osk_hardware_action(self, action: str) -> None:
+        """Map DualSense Square/Triangle/Start to Backspace/Space/Enter."""
+        if not self._json_osk_is_open():
+            return
+        mode = getattr(self, "json_osk_mode", "feishin")
+        virtual_keys = {"square": VK_BACK, "triangle": VK_SPACE, "start": VK_RETURN}
+        key_code = virtual_keys.get(action)
+        if key_code is None:
+            return
+        if mode == "universal":
+            self._send_universal_osk_key(virtual_key=key_code, action_name=action)
+            if action == "start":
+                log.info("Universal controller OSK submitted & closed by hardware START")
+                self._close_json_osk()
+            return
+        if not self._focus_feishin_notepad_for_input():
+            self.json_osk_status = self._t("Notepad n'est pas au premier plan ; saisie suspendue.")
+            self._draw_json_osk()
+            return
+        send_key_press(key_code, extra_info=JENNALZ_OSK_EXTRA_INFO)
+        log.info("Feishin controller OSK hardware action: %s -> VK 0x%02X", action, key_code)
 
     def poll_controller(self) -> None:
         if self._closed or self._exiting_to_desktop:
@@ -4659,26 +6775,65 @@ class WinHub:
             state = self.pad.read()
             now = time.monotonic()
             shoulder_delta = int(getattr(self.pad, "language_switch_delta", 0) or 0)
-            if shoulder_delta and self._overlay_exists():
-                self._set_language("en" if shoulder_delta > 0 else "fr")
+            if shoulder_delta and not self._ds4_picker_is_open() and not self._json_osk_is_open():
+                if self._overlay_exists() or (
+                    self._active_mode == "hub" and not self.launching_text and not self.bluetooth_settings_active
+                ):
+                    target_language = "en" if shoulder_delta > 0 else "fr"
+                    log.info("DualSense language shoulder: %s -> %s", "L1" if shoulder_delta > 0 else "R1", target_language.upper())
+                    self._set_language(target_language)
 
             if state is None:
                 self._dir_hold = 0
                 self._dir_repeat_at = 0.0
+                if self._ps_first_tap_at and now - self._ps_first_tap_at > self._ps_double_tap_window:
+                    self._ps_first_tap_at = 0.0
             else:
                 dir_x, confirm_pressed, ps_pressed, back_pressed = state
+                square_pressed = bool(getattr(self.pad, "square_pressed", False))
+                triangle_pressed = bool(getattr(self.pad, "triangle_pressed", False))
+                start_pressed = bool(getattr(self.pad, "start_pressed", False))
+
+                # PS is edge-triggered and only toggles on a second press < 400 ms.
                 if ps_pressed:
-                    if self._json_osk_is_open():
-                        self._close_json_osk()
-                    elif self._ds4_picker_is_open():
-                        self._close_ds4_picker()
-                    else:
-                        self._on_ps_button()
+                    self._accept_ps_double_tap(now)
                     self._dir_hold = 0
                     self._dir_repeat_at = now + 0.20
-                else:
+                    return
+                if self._ps_first_tap_at and now - self._ps_first_tap_at > self._ps_double_tap_window:
+                    self._ps_first_tap_at = 0.0
+
+                # The integrated keyboard is its own controller surface. Do not
+                # continue processing any same-frame event after it closes.
+                if self._json_osk_is_open():
                     if back_pressed:
                         self._handle_back()
+                        return
+                    if dir_x:
+                        if dir_x != self._dir_hold:
+                            self._dir_hold = dir_x
+                            self._dir_repeat_at = now + 0.32
+                            self._handle_direction(dir_x)
+                        elif now >= self._dir_repeat_at:
+                            self._dir_repeat_at = now + 0.16
+                            self._handle_direction(dir_x)
+                    else:
+                        self._dir_hold = 0
+                        self._dir_repeat_at = 0.0
+                    if square_pressed:
+                        self._osk_hardware_action("square")
+                    elif triangle_pressed:
+                        self._osk_hardware_action("triangle")
+                    elif start_pressed:
+                        self._osk_hardware_action("start")
+                    elif confirm_pressed:
+                        self._handle_confirm()
+                    return
+
+                if self._ds4_picker_is_open():
+                    if back_pressed:
+                        self._handle_back()
+                        return
                     if dir_x == 0:
                         self._dir_hold = 0
                         self._dir_repeat_at = 0.0
@@ -4689,9 +6844,46 @@ class WinHub:
                     elif now >= self._dir_repeat_at:
                         self._dir_repeat_at = now + 0.16
                         self._handle_direction(dir_x)
-
                     if confirm_pressed:
                         self._handle_confirm()
+                    return
+
+                # Exclusive input gate: once JENNALZBar is mapped, route this
+                # frame only to the bar and return. Closing it cannot leak the
+                # remaining same-frame Cross/arrow event into the app behind it.
+                if self._overlay_exists():
+                    if back_pressed:
+                        self._handle_back()
+                        return
+                    if dir_x == 0:
+                        self._dir_hold = 0
+                        self._dir_repeat_at = 0.0
+                    elif dir_x != self._dir_hold:
+                        self._dir_hold = dir_x
+                        self._dir_repeat_at = now + 0.32
+                        self._handle_direction(dir_x)
+                    elif now >= self._dir_repeat_at:
+                        self._dir_repeat_at = now + 0.16
+                        self._handle_direction(dir_x)
+                    if confirm_pressed:
+                        self._handle_confirm()
+                    return
+
+                if back_pressed:
+                    self._handle_back()
+                    return
+                if dir_x == 0:
+                    self._dir_hold = 0
+                    self._dir_repeat_at = 0.0
+                elif dir_x != self._dir_hold:
+                    self._dir_hold = dir_x
+                    self._dir_repeat_at = now + 0.32
+                    self._handle_direction(dir_x)
+                elif now >= self._dir_repeat_at:
+                    self._dir_repeat_at = now + 0.16
+                    self._handle_direction(dir_x)
+                if confirm_pressed:
+                    self._handle_confirm()
         except tk.TclError:
             return
         except Exception:
@@ -4709,45 +6901,106 @@ class WinHub:
         except tk.TclError:
             return False
 
-    def _raise_overlay(self, win: tk.Toplevel, activate: bool = False) -> None:
+
+    def _raise_overlay(self, win: tk.Toplevel, activate: bool = True) -> None:
+        """Put JENNALZBar topmost and attach its Tk thread to the foreground thread.
+
+        While the Quick Bar is visible it owns keyboard focus in every mode,
+        including PC MODE. The previous foreground HWND is stored separately
+        and restored only after the bar closes.
+        """
         if not win.winfo_exists():
             return
         try:
-            if IS_WINDOWS:
-                hwnd_value = top_level_hwnd(int(win.winfo_id())) or int(win.winfo_id())
-                hwnd = wintypes.HWND(hwnd_value)
-                flags = SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW
-                if not activate:
-                    flags |= SWP_NOACTIVATE
-                user32.SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, flags)
-                if activate:
-                    bring_hwnd_to_front(hwnd_value)
-                    win.lift()
-                    # Activated TV/Console WinBar becomes the foreground
-                    # controller surface; the underlying app is restored on close.
-                    win.focus_force()
-                    foreground_after = top_level_hwnd(get_foreground_window())
-                    if foreground_after == hwnd_value:
-                        log.info("WinBar acquired foreground input ownership (HWND=%s)", hwnd_value)
-                    else:
-                        log.warning(
-                            "WinBar is visible but Windows kept another foreground HWND=%s (wanted=%s); background gamepad polling may still pass through",
-                            foreground_after, hwnd_value,
-                        )
-                else:
-                    # The quick bar must remain visible but not become the
-                    # keyboard target in PC/TV/Console modes. Restore the window
-                    # that was foreground before it opened; the WinBar remains
-                    # topmost because its SetWindowPos used SWP_NOACTIVATE.
-                    previous = self.overlay_prev_fg
-                    if previous and _hwnd_is_valid(previous):
-                        bring_hwnd_to_front(previous)
+            win.attributes("-topmost", True)
+            win.lift()
+            if not IS_WINDOWS:
+                win.focus_force()
+                return
+            hwnd_value = top_level_hwnd(int(win.winfo_id())) or int(win.winfo_id())
+            hwnd = wintypes.HWND(hwnd_value)
+            foreground = int(get_foreground_window() or 0)
+            current_thread = int(kernel32.GetCurrentThreadId())
+            foreground_thread = 0
+            if foreground and _hwnd_is_valid(foreground):
+                process_id = wintypes.DWORD()
+                foreground_thread = int(user32.GetWindowThreadProcessId(wintypes.HWND(foreground), ctypes.byref(process_id)))
+            attached = False
+            try:
+                if foreground_thread and foreground_thread != current_thread:
+                    attached = bool(user32.AttachThreadInput(current_thread, foreground_thread, True))
+                user32.ShowWindow(hwnd, SW_SHOW)
+                user32.SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0,
+                                    SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW)
+                user32.BringWindowToTop(hwnd)
+                user32.SetForegroundWindow(hwnd)
+                user32.SetActiveWindow(hwnd)
+                user32.SetFocus(hwnd)
+                win.focus_force()
+            finally:
+                if attached:
+                    user32.AttachThreadInput(current_thread, foreground_thread, False)
+            foreground_after = top_level_hwnd(get_foreground_window())
+            if foreground_after == hwnd_value:
+                log.debug("JENNALZBar owns Windows foreground input (HWND=%s, mode=%s)", hwnd_value, self._active_mode)
             else:
-                win.lift()
-                if activate:
-                    win.focus_force()
+                log.warning("JENNALZBar visible but foreground lock not confirmed (wanted=%s, current=%s)",
+                            hwnd_value, foreground_after)
         except Exception:
-            log.exception("Could not raise/focus the quick bar")
+            log.exception("Could not force JENNALZBar foreground focus")
+
+    def _cancel_overlay_focus_guard(self) -> None:
+        self._overlay_focus_generation = int(getattr(self, "_overlay_focus_generation", 0)) + 1
+        after_id = getattr(self, "_overlay_focus_guard_after_id", None)
+        self._overlay_focus_guard_after_id = None
+        if after_id is not None:
+            try:
+                self.root.after_cancel(after_id)
+            except tk.TclError:
+                pass
+
+    def _schedule_overlay_focus_guard(self, win: tk.Toplevel | None = None, delay_ms: int = 260) -> None:
+        if not self._overlay_exists() or self._closed or self._exiting_to_desktop:
+            return
+        self._overlay_focus_generation = int(getattr(self, "_overlay_focus_generation", 0)) + 1
+        generation = self._overlay_focus_generation
+        target = win or self.overlay_win
+        try:
+            self._overlay_focus_guard_after_id = self.root.after(
+                max(100, int(delay_ms)), lambda w=target, g=generation: self._enforce_overlay_focus(w, g)
+            )
+        except tk.TclError:
+            self._overlay_focus_guard_after_id = None
+
+    def _enforce_overlay_focus(self, win: tk.Toplevel | None, generation: int) -> None:
+        self._overlay_focus_guard_after_id = None
+        if (generation != self._overlay_focus_generation or not self._overlay_exists()
+                or win is None or win is not self.overlay_win or self._closed or self._exiting_to_desktop):
+            return
+        if (
+            self._ds4_picker_is_open()
+            or self._json_osk_is_open()
+            or self._kodi_error_is_open()
+            or getattr(self, "_modal_dialog_open", False)
+            or self.bluetooth_settings_active
+            or self._external_system_dialog_foreground()
+        ):
+            self._schedule_overlay_focus_guard(win, 120)
+            return
+        try:
+            if not win.winfo_exists():
+                return
+            overlay_hwnd = top_level_hwnd(int(win.winfo_id())) or int(win.winfo_id())
+            foreground = top_level_hwnd(get_foreground_window())
+            if foreground != overlay_hwnd:
+                log.info("JENNALZBar focus guard reclaiming foreground (from=%s to=%s)", foreground, overlay_hwnd)
+                self._raise_overlay(win, activate=True)
+            else:
+                user32.SetWindowPos(wintypes.HWND(overlay_hwnd), HWND_TOPMOST, 0, 0, 0, 0,
+                                    SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW)
+        except Exception:
+            log.debug("JENNALZBar focus guard failed; it will retry", exc_info=True)
+        self._schedule_overlay_focus_guard(win, 120)
 
     def _ds4windows_running_pids(self) -> list[int]:
         return _get_running_pids("DS4Windows.exe")
@@ -4774,6 +7027,12 @@ class WinHub:
         self._bluetooth_cycle_in_progress = True
         self.last_bt = "RESET…"
         self._bt_manual_override_until = time.monotonic() + 30.0
+        # Return SDL to standard DirectInput Report 0x01 mode before Bluetooth reconnects
+        # so TV Mode (Kodi) receives standard DualSense inputs after DS4Windows stops.
+        try:
+            self.pad.set_hidapi_ps_enabled(False)
+        except Exception:
+            log.debug("Could not reset SDL HIDAPI PS hints before Bluetooth handoff", exc_info=True)
         log.info("Starting requested Bluetooth adapter OFF/ON handoff after DS4Windows stop (reason=%s)", reason)
         if self.overlay_status_label is not None:
             try:
@@ -4788,16 +7047,34 @@ class WinHub:
 try {
     Add-Type -AssemblyName System.Runtime.WindowsRuntime
     $asTaskGeneric = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
-        $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and
-        $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'
+        if ($_.Name -ne 'AsTask' -or -not $_.IsGenericMethodDefinition -or $_.GetGenericArguments().Count -ne 1) {
+            return $false
+        }
+        $parameters = $_.GetParameters()
+        if ($parameters.Count -ne 1 -or -not $parameters[0].ParameterType.IsGenericType) { return $false }
+        try {
+            return $parameters[0].ParameterType.GetGenericTypeDefinition().FullName -eq 'Windows.Foundation.IAsyncOperation`1'
+        } catch { return $false }
     } | Select-Object -First 1
-    if ($null -eq $asTaskGeneric) { throw 'WinRT AsTask converter unavailable.' }
+    if ($null -eq $asTaskGeneric) { throw 'Typed WinRT AsTask<T>(IAsyncOperation<T>) converter unavailable.' }
 
     function Await-WinRT($Operation, $ResultType, $Label) {
-        $method = $asTaskGeneric.MakeGenericMethod($ResultType)
-        $task = $method.Invoke($null, @($Operation))
+        if ($null -eq $Operation) { throw ($Label + ' returned a null WinRT operation.') }
+        $method = $asTaskGeneric
+        if ($null -eq $method) { throw 'WinRT AsTask converter unavailable.' }
+        try {
+            $closedMethod = $method.MakeGenericMethod([type[]]@($ResultType))
+            $task = $closedMethod.Invoke($null, [object[]]@($Operation))
+        } catch {
+            throw ($Label + ' AsTask conversion failed: ' + $_.Exception.GetBaseException().Message)
+        }
+        if ($null -eq $task) { throw ($Label + ' AsTask returned a null Task.') }
         if (-not $task.Wait(15000)) { throw ($Label + ' timed out after 15 seconds.') }
-        return $task.GetAwaiter().GetResult()
+        try {
+            return $task.GetAwaiter().GetResult()
+        } catch {
+            throw ($Label + ' failed: ' + $_.Exception.GetBaseException().Message)
+        }
     }
 
     [void][Windows.Devices.Radios.Radio,Windows.System.Devices,ContentType=WindowsRuntime]
@@ -4901,7 +7178,7 @@ try {
         if ($onErrors.Count -gt 0) { Write-Output ('BT_ON_RETRY_WARNINGS=' + ($onErrors -join ' | ')) }
         exit 0
     }
-    Write-Output 'BT_FINAL=OFF_OR_UNKNOWN'
+    Write-Output 'BT_FINAL=OFF_UNCONFIRMED'
     throw ('Windows did not confirm Bluetooth ON. Final states=' + $finalStates + '; OFF errors=' + ($offErrors -join ' | ') + '; ON errors=' + ($onErrors -join ' | '))
 }
 catch {
@@ -4938,20 +7215,53 @@ catch {
                     self.overlay_status_label.configure(text=self._format_status_line())
                 if self.overlay_page == 'bluetooth':
                     self._show_overlay_bluetooth()
+                self._refresh_ds4windows_overlay_status()
                 self._refresh_feishin_overlay()
             except tk.TclError:
                 pass
 
+            if getattr(self, "_ds4_user_disabled", False):
+                self._ds4_enforce_off_until = time.monotonic() + 15.0
+                if self._ds4windows_is_running():
+                    self._stop_ds4windows(only_if_managed=False, reason="post-bt anti-autostart cleanup")
+                self._enforce_ds4_stays_off_after_disable(int(getattr(self, "_ds4_off_watchdog_gen", 0)), 0)
+
             pending = getattr(self, '_pending_mode_launch_index', None)
             if pending is not None:
                 self._pending_mode_launch_index = None
-                log.info("Bluetooth handoff finished; continuing pending mode launch (index=%s)", pending)
-                try:
-                    self.root.after(650, lambda idx=pending: self._launch_mode_application(idx)
-                                    if not self._closed and not self._exiting_to_desktop else None)
-                except tk.TclError:
-                    log.debug("Could not schedule pending mode launch after Bluetooth handoff", exc_info=True)
+                log.info("Bluetooth handoff finished; waiting for DualSense HID reconnect before mode launch (index=%s)", pending)
+                deadline = time.monotonic() + 4.5
 
+                def _wait_pad_and_launch(idx=pending, wait_deadline=deadline) -> None:
+                    if self._closed or self._exiting_to_desktop:
+                        return
+                    try:
+                        self.pad.read()
+                    except Exception:
+                        pass
+                    pad_ready = bool(self.pad.joy is not None and self.pad.joy.get_init())
+                    if pad_ready or time.monotonic() >= wait_deadline:
+                        log.info(
+                            "Proceeding with mode launch (index=%s, pad_ready=%s, device=%s)",
+                            idx, pad_ready, self.pad.device_name or "none",
+                        )
+                        try:
+                            self.root.after(280, lambda mode_idx=idx: self._launch_mode_application(mode_idx)
+                                            if not self._closed and not self._exiting_to_desktop else None)
+                        except tk.TclError:
+                            log.debug("Could not schedule pending mode launch after Bluetooth handoff", exc_info=True)
+                        return
+                    try:
+                        self.root.after(250, lambda mode_idx=idx, d=wait_deadline: _wait_pad_and_launch(mode_idx, d))
+                    except tk.TclError:
+                        pass
+
+                try:
+                    self.root.after(300, lambda: _wait_pad_and_launch(pending, deadline))
+                except tk.TclError:
+                    log.debug("Could not schedule pad-reconnect wait after Bluetooth handoff", exc_info=True)
+
+        self._refresh_ds4windows_overlay_status()
         self._run_ps_async(script, done)
 
     def _start_ds4windows(self, *, automatic: bool = False) -> bool:
@@ -4986,6 +7296,10 @@ catch {
             # Even an already-running instance should not leave its main window
             # covering the desktop when the user explicitly opens the DS4 row.
             self._minimize_ds4windows_window(running)
+            try:
+                self.pad.set_hidapi_ps_enabled(True)
+            except Exception:
+                log.debug("Could not enable SDL HIDAPI PS mode for running DS4Windows", exc_info=True)
             self._refresh_ds4windows_overlay_status()
             return True
 
@@ -5001,6 +7315,10 @@ catch {
             self._ds4windows_starting = True
             self.ds4windows_exe_path = exe
             self.ds4windows_config_missing = False
+            try:
+                self.pad.set_hidapi_ps_enabled(True)
+            except Exception:
+                log.debug("Could not enable SDL HIDAPI PS mode before DS4Windows launch", exc_info=True)
             tray_configured = _configure_ds4windows_start_minimized(exe)
             startupinfo = None
             if IS_WINDOWS and hasattr(subprocess, "STARTUPINFO"):
@@ -5038,6 +7356,7 @@ catch {
             self._start_ds4windows_visibility_guard([self.ds4windows_pid])
             try:
                 self.root.after(1200, self._finish_ds4windows_start_check)
+                self.root.after(2500, self._refresh_controller_after_ds4_start)
             except tk.TclError:
                 self._ds4windows_starting = False
             return True
@@ -5169,6 +7488,18 @@ catch {
         if attempt == 0:
             self._start_ds4windows_visibility_guard(pids)
 
+    def _refresh_controller_after_ds4_start(self) -> None:
+        if self._closed or self._exiting_to_desktop or not self._ds4windows_is_running():
+            return
+        try:
+            if not getattr(self.pad, "_hidapi_ps_enabled", False):
+                self.pad.set_hidapi_ps_enabled(True)
+            else:
+                self.pad.refresh_joystick()
+                self.pad.sync_neutral_baseline()
+        except Exception:
+            log.debug("Delayed controller refresh after DS4Windows start failed", exc_info=True)
+
     def _finish_ds4windows_start_check(self) -> None:
         self._ds4windows_starting = False
         pids = self._ds4windows_running_pids()
@@ -5178,17 +7509,18 @@ catch {
             # The early repeated HWND watcher was started immediately after
             # Popen; do not start a second overlapping watcher here.
             try:
-                self.pad.read()
-                if self.pad.joy is None:
+                if not getattr(self.pad, "_hidapi_ps_enabled", False):
+                    self.pad.set_hidapi_ps_enabled(True)
+                else:
                     self.pad.refresh_joystick()
+                    self.pad.sync_neutral_baseline()
                 log.info(
-                    "Controller visibility after DS4Windows start: device=%s, mapped=%s, PS=%s",
-                    self.pad.device_name or "none", self.pad.controller_mapped, self.pad.ps_btn_idx,
+                    "Controller visibility after DS4Windows start: device=%s, mapped=%s, PS=%s, devices=%s",
+                    self.pad.device_name or "none",
+                    self.pad.controller_mapped,
+                    self.pad.ps_btn_idx,
+                    len(getattr(self.pad, "devices", [])),
                 )
-                if self.pad.joy is None:
-                    log.warning(
-                        "JENNALZHub cannot currently see a gamepad after DS4Windows start; check HidHide/Hide DS4 Controller access for the JENNALZHub Python executable"
-                    )
             except Exception:
                 log.debug("Could not inspect controller after DS4Windows startup", exc_info=True)
             self.ds4windows_last_error = ""
@@ -5274,127 +7606,127 @@ catch {
             self._refresh_ds4windows_overlay_status()
             return False
 
-        # DS4Windows supports an IPC shutdown command. Prefer it so its tray icon,
-        # virtual devices and settings are closed through the application's own path.
-        shutdown_exe = self.ds4windows_exe_path
-        if not shutdown_exe or not Path(shutdown_exe).is_file():
-            for pid in target_pids:
-                shutdown_exe = get_process_image_path(pid)
-                if shutdown_exe and Path(shutdown_exe).is_file():
-                    break
-        if shutdown_exe and Path(shutdown_exe).is_file():
-            try:
-                shutdown_startupinfo = None
-                if IS_WINDOWS and hasattr(subprocess, "STARTUPINFO"):
-                    shutdown_startupinfo = subprocess.STARTUPINFO()
-                    shutdown_startupinfo.dwFlags |= 0x00000001  # STARTF_USESHOWWINDOW
-                    shutdown_startupinfo.wShowWindow = SW_HIDE
-                result = subprocess.run(
-                    [shutdown_exe, "-command", "shutdown"],
-                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                    startupinfo=shutdown_startupinfo,
-                    timeout=3,
-                    creationflags=NO_WINDOW_FLAGS | CREATE_NEW_PROCESS_GROUP_FLAGS,
-                    check=False,
-                )
-                log.info("DS4Windows graceful shutdown command sent (exit=%s, reason=%s)", result.returncode, reason)
-            except Exception:
-                log.debug("DS4Windows graceful shutdown IPC failed; will use PID fallback", exc_info=True)
-
-        deadline = time.monotonic() + 2.5
-        while time.monotonic() < deadline:
-            current = set(self._ds4windows_running_pids())
-            tracked_still_alive = False
-            try:
-                tracked_still_alive = bool(
-                    self.ds4windows_process is not None
-                    and self.ds4windows_pid in target_pids
-                    and self.ds4windows_process.poll() is None
-                )
-            except Exception:
-                pass
-            if not (set(target_pids) & current) and not tracked_still_alive:
-                break
-            time.sleep(0.15)
-
-        current_pids = set(self._ds4windows_running_pids())
-        remaining = [pid for pid in target_pids if pid in current_pids]
+        # Request graceful exit via WM_CLOSE to DS4Windows windows (without ever
+        # spawning a fresh DS4Windows.exe -command shutdown process, which could
+        # linger or start a duplicate instance if the target closed its IPC pipe).
+        self._ds4windows_stopping = True
+        self._refresh_ds4windows_overlay_status()
+        stopped = False
         try:
-            if (
-                self.ds4windows_process is not None
-                and self.ds4windows_pid in target_pids
-                and self.ds4windows_process.poll() is None
-                and self.ds4windows_pid not in remaining
-            ):
-                remaining.append(int(self.ds4windows_pid))
-        except Exception:
-            pass
+            posted_close = 0
+            if IS_WINDOWS and target_pids:
+                target_pid_set = {int(pid) for pid in target_pids}
+                ds4_hwnds: list[int] = []
 
-        taskkill = find_executable(
-            ["taskkill.exe", "taskkill"],
-            [str(Path(os.environ.get("WINDIR", r"C:\Windows")) / "System32" / "taskkill.exe")],
-        ) or "taskkill.exe"
-        # For an explicit OFF request, include every currently running
-        # DS4Windows.exe instance, not only the PID originally observed.
-        if not only_if_managed:
-            remaining = sorted(set(remaining) | set(self._ds4windows_running_pids()))
-        for kill_pass in range(1, 4):
-            current_ds4_pids = set(self._ds4windows_running_pids())
-            if not current_ds4_pids:
-                break
-            if only_if_managed:
-                current_targets = sorted(current_ds4_pids.intersection(target_pids))
-            else:
-                current_targets = sorted(current_ds4_pids)
-            if not current_targets:
-                break
-            for pid in current_targets:
+                def enum_ds4_win(hwnd, _lparam):
+                    try:
+                        if get_window_pid(int(hwnd)) in target_pid_set:
+                            ds4_hwnds.append(int(hwnd))
+                    except Exception:
+                        pass
+                    return True
+
                 try:
-                    result = subprocess.run(
-                        [taskkill, "/PID", str(pid), "/T", "/F"],
+                    user32.EnumWindows(WNDENUMPROC(enum_ds4_win), 0)
+                    for hwnd_val in ds4_hwnds:
+                        if user32.PostMessageW(wintypes.HWND(hwnd_val), WM_CLOSE, 0, 0):
+                            posted_close += 1
+                    if posted_close:
+                        log.info("Posted WM_CLOSE to %s DS4Windows window(s) (reason=%s)", posted_close, reason)
+                except Exception:
+                    log.debug("Could not enumerate DS4Windows windows for WM_CLOSE", exc_info=True)
+
+            if posted_close:
+                deadline = time.monotonic() + 0.7
+                while time.monotonic() < deadline:
+                    current = set(self._ds4windows_running_pids())
+                    tracked_still_alive = False
+                    try:
+                        tracked_still_alive = bool(
+                            self.ds4windows_process is not None
+                            and self.ds4windows_pid in target_pids
+                            and self.ds4windows_process.poll() is None
+                        )
+                    except Exception:
+                        pass
+                    if not (set(target_pids) & current) and not tracked_still_alive:
+                        break
+                    time.sleep(0.10)
+
+            taskkill = find_executable(
+                ["taskkill.exe", "taskkill"],
+                [str(Path(os.environ.get("WINDIR", r"C:\Windows")) / "System32" / "taskkill.exe")],
+            ) or "taskkill.exe"
+            for kill_pass in range(1, 4):
+                current_ds4_pids = set(self._ds4windows_running_pids())
+                if not current_ds4_pids:
+                    break
+                if only_if_managed:
+                    current_targets = sorted(current_ds4_pids.intersection(target_pids))
+                else:
+                    current_targets = sorted(current_ds4_pids)
+                if not current_targets:
+                    break
+                for pid in current_targets:
+                    try:
+                        result = subprocess.run(
+                            [taskkill, "/PID", str(pid), "/T", "/F"],
+                            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                            timeout=6, creationflags=NO_WINDOW_FLAGS, check=False,
+                        )
+                        log.info(
+                            "Forced DS4Windows process-tree close (PID=%s, pass=%s, exit=%s, reason=%s)",
+                            pid, kill_pass, result.returncode, reason,
+                        )
+                        if result.returncode not in (0, 128):
+                            log.warning("taskkill returned %s for DS4Windows PID=%s", result.returncode, pid)
+                    except Exception:
+                        log.exception("Could not stop DS4Windows PID=%s", pid)
+                        if self.ds4windows_process is not None and self.ds4windows_pid == pid:
+                            try:
+                                self.ds4windows_process.terminate()
+                                self.ds4windows_process.wait(timeout=3)
+                            except Exception:
+                                log.debug("Direct DS4Windows process terminate fallback failed", exc_info=True)
+                time.sleep(0.20)
+
+            if not only_if_managed and self._ds4windows_is_running():
+                try:
+                    subprocess.run(
+                        [taskkill, "/IM", "DS4Windows.exe", "/T", "/F"],
                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                         timeout=6, creationflags=NO_WINDOW_FLAGS, check=False,
                     )
-                    log.info(
-                        "Forced DS4Windows process-tree close (PID=%s, pass=%s, exit=%s, reason=%s)",
-                        pid, kill_pass, result.returncode, reason,
-                    )
-                    if result.returncode not in (0, 128):
-                        log.warning("taskkill returned %s for DS4Windows PID=%s", result.returncode, pid)
+                    time.sleep(0.20)
                 except Exception:
-                    log.exception("Could not stop DS4Windows PID=%s", pid)
-                    if self.ds4windows_process is not None and self.ds4windows_pid == pid:
-                        try:
-                            self.ds4windows_process.terminate()
-                            self.ds4windows_process.wait(timeout=3)
-                        except Exception:
-                            log.debug("Direct DS4Windows process terminate fallback failed", exc_info=True)
-            time.sleep(0.25)
+                    log.debug("Image-name DS4Windows taskkill fallback failed", exc_info=True)
 
-        self._ds4windows_starting = False
-        self.ds4windows_process = None
-        still_running = self._ds4windows_is_running()
-        if still_running and not only_if_managed:
-            log.warning(
-                "DS4Windows process(es) still detected after three tree-termination passes: %s; Bluetooth reset will NOT start before DS4 is gone",
-                self._ds4windows_running_pids(),
-            )
-        if not still_running:
-            try:
-                self._ds4windows_visibility_stop.set()
-            except Exception:
-                pass
-        if not still_running:
-            self.ds4windows_started_by_winhub = False
-            self.ds4windows_managed_for_pc = False
-            self.ds4windows_pid = None
-            self.ds4windows_last_error = ""
-            log.info("DS4Windows stopped successfully (reason=%s)", reason)
-            stopped = True
-        else:
-            self.ds4windows_last_error = "DS4Windows est toujours actif après la demande de fermeture."
-            log.warning("DS4Windows remains running after stop request (reason=%s)", reason)
-            stopped = False
+            self._ds4windows_starting = False
+            self.ds4windows_process = None
+            still_running = self._ds4windows_is_running()
+            if still_running and not only_if_managed:
+                log.warning(
+                    "DS4Windows process(es) still detected after tree-termination passes: %s; Bluetooth reset will NOT start before DS4 is gone",
+                    self._ds4windows_running_pids(),
+                )
+            if not still_running:
+                try:
+                    self._ds4windows_visibility_stop.set()
+                except Exception:
+                    pass
+                self.ds4windows_started_by_winhub = False
+                self.ds4windows_managed_for_pc = False
+                self.ds4windows_pid = None
+                self.ds4windows_last_error = ""
+                log.info("DS4Windows stopped successfully (reason=%s)", reason)
+                stopped = True
+            else:
+                self.ds4windows_last_error = "DS4Windows est toujours actif après la demande de fermeture."
+                log.warning("DS4Windows remains running after stop request (reason=%s)", reason)
+                stopped = False
+        finally:
+            self._ds4windows_stopping = False
+            self._ds4_toggle_lock_until = max(float(getattr(self, "_ds4_toggle_lock_until", 0.0) or 0.0), time.monotonic() + 1.5)
         self._refresh_ds4windows_overlay_status()
         if stopped and any(token in reason.casefold() for token in ("toggle off", "tv/console mode", "retour hub")):
             # User-requested handoff: Bluetooth OFF briefly, then ON. Do not
@@ -5403,7 +7735,34 @@ catch {
             self._cycle_bluetooth_radio_after_ds4_stop(reason)
         return stopped
 
+    def _enforce_ds4_stays_off_after_disable(self, generation: int, check_index: int = 0) -> None:
+        """Prevent stray DS4Windows autostart/relaunch right after user turned DS4Windows OFF."""
+        if (
+            self._closed or self._exiting_to_desktop
+            or not getattr(self, "_ds4_user_disabled", False)
+            or self._ds4windows_starting
+            or generation != getattr(self, "_ds4_off_watchdog_gen", 0)
+            or time.monotonic() >= float(getattr(self, "_ds4_enforce_off_until", 0.0) or 0.0)
+        ):
+            return
+        if self._ds4windows_is_running() and not getattr(self, "_ds4windows_stopping", False):
+            log.warning("Detected stray DS4Windows relaunch while disabled by user; terminating silently (check=%s)", check_index)
+            self._stop_ds4windows(only_if_managed=False, reason="post-bt anti-autostart cleanup")
+        delays = (900, 2000, 3500, 5500)
+        if check_index < len(delays):
+            try:
+                self.root.after(
+                    delays[check_index],
+                    lambda g=generation, idx=check_index + 1: self._enforce_ds4_stays_off_after_disable(g, idx),
+                )
+            except tk.TclError:
+                pass
+
     def _ds4windows_status_text(self) -> str:
+        if getattr(self, "_ds4windows_stopping", False):
+            return "ARRÊT…"
+        if getattr(self, "_bluetooth_cycle_in_progress", False):
+            return "RESET BT…"
         if self._ds4windows_starting:
             return "DÉMARRAGE…"
         if self._ds4windows_is_running():
@@ -5444,13 +7803,31 @@ catch {
             log.debug("Could not refresh DS4Windows quick-bar status", exc_info=True)
 
     def _toggle_ds4windows_from_overlay(self) -> None:
+        now = time.monotonic()
+        if (
+            getattr(self, "_ds4windows_stopping", False)
+            or self._ds4windows_starting
+            or getattr(self, "_bluetooth_cycle_in_progress", False)
+        ):
+            log.info("DS4 WinBar toggle ignored while transition is already in progress")
+            self._refresh_ds4windows_overlay_status()
+            return
+        if now < float(getattr(self, "_ds4_toggle_lock_until", 0.0) or 0.0):
+            log.info("DS4 WinBar toggle ignored by cooldown lock")
+            return
         log.info(
             "DS4 WinBar toggle requested (mode=%s, running=%s, configured_exe=%s, pid=%s)",
             self._active_mode, self._ds4windows_is_running(),
             self.ds4windows_exe_path or _find_ds4windows_exe(), self.ds4windows_pid,
         )
         if self._ds4windows_is_running():
+            self._ds4_user_disabled = True
+            self._ds4_off_watchdog_gen = int(getattr(self, "_ds4_off_watchdog_gen", 0)) + 1
+            self._ds4_enforce_off_until = now + 22.0
+            self._ds4_toggle_lock_until = now + 3.0
             self._stop_ds4windows(only_if_managed=False, reason="WinBar toggle OFF")
+            if not getattr(self, "_bluetooth_cycle_in_progress", False) and self._ds4_user_disabled:
+                self._enforce_ds4_stays_off_after_disable(self._ds4_off_watchdog_gen, 0)
             return
 
         exe = _find_ds4windows_exe()
@@ -5464,6 +7841,10 @@ catch {
             )
             return
 
+        self._ds4_user_disabled = False
+        self._ds4_enforce_off_until = 0.0
+        self._ds4_off_watchdog_gen = int(getattr(self, "_ds4_off_watchdog_gen", 0)) + 1
+        self._ds4_toggle_lock_until = now + 1.5
         started = self._start_ds4windows(automatic=False)
         if not started and self.ds4windows_last_error:
             self._show_ds4windows_notice(
@@ -5478,34 +7859,38 @@ catch {
         if not self._overlay_exists() or self.overlay_body is None:
             return
 
-        screen_w = self.overlay_win.winfo_screenwidth()
-        screen_h = self.overlay_win.winfo_screenheight()
-        wrap = max(280, min(780, screen_w - 100))
-        tk.Label(
-            self.overlay_body, text=title, bg="#0D1424", fg=TEXT,
-            font=("Segoe UI", 12, "bold"), justify="center", wraplength=wrap,
-        ).pack(fill="x", padx=24, pady=(18, 8))
-        tk.Label(
-            self.overlay_body, text=text, bg="#0D1424", fg=MUTED,
-            font=("Segoe UI", 10), justify="center", wraplength=wrap,
-        ).pack(fill="x", padx=28, pady=(0, 18))
+        self._refresh_ui_scale(self.overlay_win)
+        _, _, _, _, work_w, _ = _get_monitor_metrics(self.overlay_win)
+        wrap = max(self._s(320), min(self._s(820), work_w - self._s(100)))
+        self._register_overlay_label(
+            tk.Label(
+                self.overlay_body, text=self._t(title), bg="#0D1424", fg=TEXT,
+                font=("Segoe UI", self._f(13, 10), "bold"), justify="center", wraplength=wrap,
+            ),
+            title,
+        ).pack(fill="x", padx=self._s(24), pady=(self._s(14), self._s(6)))
+        self._register_overlay_label(
+            tk.Label(
+                self.overlay_body, text=self._t(text), bg="#0D1424", fg=MUTED,
+                font=("Segoe UI", self._f(10.5, 9)), justify="center", wraplength=wrap,
+            ),
+            text,
+        ).pack(fill="x", padx=self._s(28), pady=(0, self._s(14)))
 
         buttons = tk.Frame(self.overlay_body, bg="#0D1424")
-        buttons.pack(fill="x", padx=24, pady=(4, 18))
+        self._prepare_overlay_button_row(buttons, 2, pady=(4, 14))
         self._add_overlay_button(
             buttons, "CONFIG DS4", "Choisir DS4Windows.exe", self._open_winhub_config,
-            width=24, compact=False, button_pady=16,
+            width=24, compact=False,
             normal_bg="#203B36", active_bg="#2E6657",
         )
         self._add_overlay_button(
             buttons, "RETOUR", "Barre rapide", self._show_overlay_main,
-            width=24, compact=False, button_pady=16,
+            width=24, compact=False,
             normal_bg="#232E42", active_bg="#384A69",
         )
 
-        desired_width = min(960, max(560, screen_w - 40))
-        desired_height = min(390, max(300, screen_h - 40))
-        self._set_overlay_geometry(desired_width, desired_height)
+        self._set_overlay_geometry(980, 390)
         self._highlight_overlay_btn()
 
     def _ds4_picker_is_open(self) -> bool:
@@ -5531,12 +7916,12 @@ catch {
                     continue
             home = Path.home()
             self.ds4_picker_items.insert(0, {"label": f"[UTILISATEUR] {home}", "path": home, "kind": "dir"})
-            self.ds4_picker_path_label.configure(text="Ce PC — lecteurs et dossiers utilisateur")
+            self.ds4_picker_path_label.configure(text=self._t("Ce PC — lecteurs et dossiers utilisateur"))
         else:
             self.ds4_picker_path_label.configure(text=str(current))
             parent = current.parent
             if parent != current:
-                self.ds4_picker_items.append({"label": "[..] Dossier précédent", "path": parent, "kind": "parent"})
+                self.ds4_picker_items.append({"label": self._t("[..] Dossier précédent"), "path": parent, "kind": "parent"})
             try:
                 entries = list(current.iterdir())
                 folders = sorted((p for p in entries if p.is_dir()), key=lambda p: p.name.casefold())
@@ -5547,7 +7932,7 @@ catch {
                     self.ds4_picker_items.append({"label": f"[APPLICATION] {item.name}", "path": item, "kind": "file"})
             except (OSError, PermissionError) as exc:
                 log.debug("DS4 file browser cannot list %s: %s", current, exc)
-                self.ds4_picker_items.append({"label": "[ACCÈS REFUSÉ]", "path": current, "kind": "disabled"})
+                self.ds4_picker_items.append({"label": self._t("[ACCÈS REFUSÉ]"), "path": current, "kind": "disabled"})
         for item in self.ds4_picker_items:
             listing.insert(tk.END, item["label"])
         if self.ds4_picker_items:
@@ -5603,9 +7988,11 @@ catch {
             if kind != "file":
                 return
             if path.name.casefold() != "ds4windows.exe":
-                messagebox.showwarning(
+                self._show_messagebox(
+                    "warning",
                     "JENNALZHub — Fichier DS4 incorrect",
-                    "Sélectionne le fichier nommé exactement DS4Windows.exe.", parent=self.ds4_picker_win,
+                    "Sélectionne le fichier nommé exactement DS4Windows.exe.",
+                    parent=self.ds4_picker_win,
                 )
                 return
             resolved = str(path.resolve())
@@ -5619,12 +8006,15 @@ catch {
             self._refresh_ds4windows_overlay_status()
         except Exception as exc:
             log.exception("DS4 controller file browser selection failed")
-            messagebox.showerror("JENNALZHub — Configuration DS4", str(exc), parent=self.ds4_picker_win or self.root)
+            self._show_messagebox("error", "JENNALZHub — Configuration DS4", str(exc), parent=self.ds4_picker_win or self.root)
 
     def _close_ds4_picker(self) -> None:
         win = self.ds4_picker_win
+        shield_gen = self._engage_closing_focus_shield() if self._ds4_picker_is_open() else None
         self.ds4_picker_win = None
         self.ds4_picker_list = None
+        self.ds4_picker_path_label = None
+        self.ds4_picker_hint_label = None
         self.ds4_picker_items = []
         self.ds4_picker_path = None
         if win is not None:
@@ -5633,20 +8023,40 @@ catch {
                     win.destroy()
             except tk.TclError:
                 pass
+        self._sync_input_firewall_state()
+        if (
+            not self._closed and not self._exiting_to_desktop
+            and self._overlay_exists() and self.overlay_win is not None
+        ):
+            def _restore_bar() -> None:
+                if self._overlay_exists() and self.overlay_win is not None:
+                    try:
+                        self._raise_overlay(self.overlay_win, activate=True)
+                        self._schedule_overlay_focus_guard(self.overlay_win, 120)
+                    except Exception:
+                        pass
+            self._restore_target_after_input_release(None, fallback_callback=_restore_bar, shield_gen=shield_gen)
+        elif shield_gen is not None:
+            self._restore_target_after_input_release(None, shield_gen=shield_gen)
 
     def _open_winhub_config(self) -> None:
         """Open the controller-navigable DS4Windows executable picker."""
         if self._ds4_picker_is_open():
             try:
+                self.ds4_picker_win.attributes("-topmost", True)
                 self.ds4_picker_win.lift()
+                if IS_WINDOWS:
+                    bring_hwnd_to_front(top_level_hwnd(int(self.ds4_picker_win.winfo_id())))
                 self.ds4_picker_win.focus_force()
+                if self.ds4_picker_list is not None and self.ds4_picker_list.winfo_exists():
+                    self.ds4_picker_list.focus_set()
             except tk.TclError:
                 pass
             return
         self._build_ds4_picker_dialog()
 
     def _build_ds4_picker_dialog(self) -> None:
-        """Build the actual browser window."""
+        """Build the actual browser window with clean z-order and 1-step navigation."""
         if self._ds4_picker_is_open():
             return
         config = _load_winhub_config()
@@ -5662,51 +8072,132 @@ catch {
                     break
         self.ds4_picker_path = initial
         self.ds4_picker_selected = 0
+        self._dir_hold = 0
+        self._dir_repeat_at = 0.0
+
+        # Ensure JENNALZBar yields z-order and focus cleanly while DS4 picker is active.
+        if self._overlay_exists() and self.overlay_win is not None:
+            try:
+                self.overlay_win.attributes("-topmost", False)
+            except tk.TclError:
+                pass
+
+        anchor = self.overlay_win if self._overlay_exists() else self.root
+        self._refresh_ui_scale(anchor)
+        _, _, work_left, work_top, work_w, work_h = _get_monitor_metrics(anchor)
+
         win = tk.Toplevel(self.root)
         self.ds4_picker_win = win
+        win.withdraw()
         try:
             win.transient("")
         except tk.TclError:
             pass
         win.title(self._t("CHOISIR DS4WINDOWS.EXE"))
-        win.configure(bg="#0D1424")
+        win.configure(bg="#0D1424", cursor="none")
         win.attributes("-topmost", True)
-        win.geometry("850x620")
-        win.minsize(650, 460)
+        dlg_w = min(max(self._s(640), work_w - self._s(60)), self._s(920))
+        dlg_h = min(max(self._s(460), work_h - self._s(60)), self._s(660))
+        win.minsize(min(self._s(600), work_w - 40), min(self._s(420), work_h - 40))
         win.protocol("WM_DELETE_WINDOW", self._close_ds4_picker)
-        win.bind("<Escape>", lambda _e: self._ds4_picker_parent())
-        win.bind("<BackSpace>", lambda _e: self._ds4_picker_parent())
+
         header = tk.Frame(win, bg="#0D1424")
-        header.pack(fill="x", padx=18, pady=(16, 8))
-        tk.Label(header, text=self._t("CHOISIR DS4WINDOWS.EXE"), bg="#0D1424", fg=TEXT, font=("Segoe UI", 17, "bold")).pack(anchor="w")
-        self.ds4_picker_path_label = tk.Label(header, text="", bg="#0D1424", fg=ACCENT, font=("Segoe UI", 9), anchor="w")
-        self.ds4_picker_path_label.pack(fill="x", pady=(6, 0))
+        header.pack(fill="x", padx=self._s(18), pady=(self._s(16), self._s(8)))
+        tk.Label(
+            header, text=self._t("CHOISIR DS4WINDOWS.EXE"),
+            bg="#0D1424", fg=TEXT, font=("Segoe UI", self._f(16, 12), "bold"),
+        ).pack(anchor="w")
+        self.ds4_picker_path_label = tk.Label(
+            header, text="", bg="#0D1424", fg=ACCENT,
+            font=("Segoe UI", self._f(9.5, 8)), anchor="w",
+        )
+        self.ds4_picker_path_label.pack(fill="x", pady=(self._s(6), 0))
         body = tk.Frame(win, bg="#101B2D", highlightbackground="#344762", highlightthickness=1)
-        body.pack(fill="both", expand=True, padx=18, pady=8)
-        listing = tk.Listbox(body, bg="#101B2D", fg=TEXT, selectbackground="#294E76", selectforeground="#FFFFFF", activestyle="none", highlightthickness=0, borderwidth=0, font=("Segoe UI", 12), selectmode=tk.SINGLE, exportselection=False)
-        listing.pack(fill="both", expand=True, padx=8, pady=8)
+        body.pack(fill="both", expand=True, padx=self._s(18), pady=self._s(8))
+        listing = tk.Listbox(
+            body, bg="#101B2D", fg=TEXT, selectbackground="#294E76",
+            selectforeground="#FFFFFF", activestyle="none", highlightthickness=0,
+            borderwidth=0, font=("Segoe UI", self._f(12, 10)), cursor="none",
+            selectmode=tk.SINGLE, exportselection=False,
+        )
+        listing.pack(fill="both", expand=True, padx=self._s(8), pady=self._s(8))
         self.ds4_picker_list = listing
-        listing.bind("<ButtonRelease-1>", self._ds4_picker_mouse_select)
-        listing.bind("<Double-Button-1>", lambda _e: self._ds4_picker_open_selected())
+
+        def _picker_up(_e=None):
+            self._move_ds4_picker(-1)
+            return "break"
+
+        def _picker_down(_e=None):
+            self._move_ds4_picker(1)
+            return "break"
+
+        def _picker_parent(_e=None):
+            self._ds4_picker_parent()
+            return "break"
+
+        def _picker_open(_e=None):
+            self._ds4_picker_open_selected()
+            return "break"
+
+        for target_widget in (win, listing):
+            target_widget.bind("<Up>", _picker_up)
+            target_widget.bind("<Down>", _picker_down)
+            target_widget.bind("<Left>", _picker_parent)
+            target_widget.bind("<Right>", _picker_open)
+            target_widget.bind("<Return>", _picker_open)
+            target_widget.bind("<KP_Enter>", _picker_open)
+            target_widget.bind("<Escape>", _picker_parent)
+            target_widget.bind("<BackSpace>", _picker_parent)
+
         footer = tk.Frame(win, bg="#0D1424")
-        footer.pack(fill="x", padx=18, pady=(6, 16))
-        picker_hint = ("↑ / ↓: navigate   •   →: open   •   ← / ○: parent folder   •   ✕: select"
-                       if self.language == "en" else
-                       "↑ / ↓ : choisir   •   → : ouvrir   •   ← / ○ : dossier précédent   •   ✕ : sélectionner")
-        tk.Label(footer, text=picker_hint, bg="#0D1424", fg=MUTED, font=("Segoe UI", 9, "bold")).pack(anchor="w", pady=(0, 9))
+        footer.pack(fill="x", padx=self._s(18), pady=(self._s(6), self._s(16)))
+        picker_hint = self._t("↑ / ↓ : choisir   •   → : ouvrir   •   ← / ○ : dossier précédent   •   ✕ : sélectionner")
+        self.ds4_picker_hint_label = tk.Label(
+            footer, text=picker_hint, bg="#0D1424", fg=MUTED,
+            font=("Segoe UI", self._f(9.5, 8), "bold"),
+        )
+        self.ds4_picker_hint_label.pack(anchor="w", pady=(0, self._s(9)))
         actions = tk.Frame(footer, bg="#0D1424")
         actions.pack(fill="x")
-        tk.Button(actions, text=self._t("SÉLECTIONNER / OUVRIR"), command=self._ds4_picker_open_selected, bg="#183D55", fg=TEXT, activebackground="#245A78", relief="flat", padx=18, pady=10, font=("Segoe UI", 9, "bold"), takefocus=False).pack(side="left", padx=(0, 8))
-        tk.Button(actions, text=self._t("RETOUR"), command=self._ds4_picker_parent, bg="#263348", fg=TEXT, activebackground="#3B506C", relief="flat", padx=18, pady=10, font=("Segoe UI", 9, "bold"), takefocus=False).pack(side="left")
-        tk.Button(actions, text=self._t("ANNULER"), command=self._close_ds4_picker, bg="#472B3C", fg=TEXT, activebackground="#684158", relief="flat", padx=18, pady=10, font=("Segoe UI", 9, "bold"), takefocus=False).pack(side="right")
+        btn_font = ("Segoe UI", self._f(9.5, 8), "bold")
+        tk.Button(
+            actions, text=self._t("SÉLECTIONNER / OUVRIR"), command=self._ds4_picker_open_selected,
+            bg="#183D55", fg=TEXT, activebackground="#245A78", relief="flat",
+            padx=self._s(18), pady=self._s(10), font=btn_font, takefocus=False,
+        ).pack(side="left", padx=(0, self._s(8)))
+        tk.Button(
+            actions, text=self._t("RETOUR"), command=self._ds4_picker_parent,
+            bg="#263348", fg=TEXT, activebackground="#3B506C", relief="flat",
+            padx=self._s(18), pady=self._s(10), font=btn_font, takefocus=False,
+        ).pack(side="left")
+        tk.Button(
+            actions, text=self._t("ANNULER"), command=self._close_ds4_picker,
+            bg="#472B3C", fg=TEXT, activebackground="#684158", relief="flat",
+            padx=self._s(18), pady=self._s(10), font=btn_font, takefocus=False,
+        ).pack(side="right")
+
         self._ds4_picker_refresh()
         win.update_idletasks()
-        x = max(0, (win.winfo_screenwidth() - win.winfo_width()) // 2)
-        y = max(0, (win.winfo_screenheight() - win.winfo_height()) // 2)
-        win.geometry(f"{win.winfo_width()}x{win.winfo_height()}+{x}+{y}")
+        x = work_left + max(0, (work_w - dlg_w) // 2)
+        y = work_top + max(0, (work_h - dlg_h) // 2)
+        win.geometry(f"{dlg_w}x{dlg_h}+{x}+{y}")
+        win.deiconify()
+        win.update_idletasks()
+        win.attributes("-topmost", True)
         win.lift()
+        if IS_WINDOWS:
+            try:
+                hwnd = top_level_hwnd(int(win.winfo_id())) or int(win.winfo_id())
+                user32.SetWindowPos(
+                    wintypes.HWND(hwnd), HWND_TOPMOST, 0, 0, 0, 0,
+                    SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW,
+                )
+                bring_hwnd_to_front(hwnd)
+            except Exception:
+                log.debug("Could not raise DS4 picker HWND", exc_info=True)
         win.focus_force()
         listing.focus_set()
+        self._sync_input_firewall_state()
         log.info("Controller-friendly DS4 file browser opened at %s", self.ds4_picker_path)
 
     def _return_to_hub_from_pc(self) -> None:
@@ -5721,6 +8212,10 @@ catch {
             return
         if self._active_mode != "pc":
             return
+        self._cancel_focus_shield()
+        self._ds4_user_disabled = True
+        self._ds4_off_watchdog_gen = int(getattr(self, "_ds4_off_watchdog_gen", 0)) + 1
+        self._ds4_enforce_off_until = time.monotonic() + 20.0
         # Guard against a duplicate/stale Tk Return event delivered while the
         # RETOUR HUB button is closing the overlay. This prevents a second native
         # activation from accidentally invoking the Wi-Fi tile.
@@ -5779,6 +8274,11 @@ catch {
             self.ds4windows_process = None
             self._ds4windows_starting = False
             self._refresh_ds4windows_overlay_status()
+        self._cancel_pending_universal_osk()
+        self._ds4_paused_by_universal_osk = False
+        self._ds4_paused_by_universal_osk_exe = None
+        if self._json_osk_is_open() and getattr(self, "json_osk_mode", "") == "universal":
+            self._close_json_osk()
         self._close_overlay_without_focus_restore()
         hide_system_cursors()
         self._brightness_guard_wake.set()
@@ -5830,6 +8330,10 @@ catch {
             loaded = json.loads(self.feishin_config_path.read_text(encoding="utf-8-sig"))
             if not isinstance(loaded, dict):
                 raise ValueError("Config must contain a JSON object")
+            try:
+                self._feishin_config_mtime_ns = self.feishin_config_path.stat().st_mtime_ns
+            except OSError:
+                pass
             return {**defaults, **loaded}
         except Exception:
             log.exception("Could not load Feishin config")
@@ -5838,9 +8342,62 @@ catch {
                     json.dumps(defaults, indent=2, ensure_ascii=False) + "\n",
                     encoding="utf-8",
                 )
+                self._feishin_config_mtime_ns = self.feishin_config_path.stat().st_mtime_ns
             except OSError:
                 pass
             return defaults
+
+    def _sync_feishin_config_from_disk(self) -> None:
+        """Reload jennalz_feishin.json automatically if edited externally on disk."""
+        try:
+            if not self.feishin_config_path.is_file():
+                return
+            mtime_ns = self.feishin_config_path.stat().st_mtime_ns
+        except OSError:
+            return
+        if mtime_ns == getattr(self, "_feishin_config_mtime_ns", None):
+            return
+        try:
+            loaded = json.loads(self.feishin_config_path.read_text(encoding="utf-8-sig"))
+            if not isinstance(loaded, dict):
+                return
+            defaults = {
+                "remote_url": "ws://127.0.0.1:4333",
+                "remote_username": "",
+                "remote_password": "",
+                "server_url": "",
+                "server_username": "",
+                "server_password": "",
+                "feishin_exe": "",
+            }
+            new_cfg = {**defaults, **loaded}
+            old_cfg = getattr(self, "feishin_config", {}) or {}
+            self._feishin_config_mtime_ns = mtime_ns
+            if new_cfg == old_cfg:
+                return
+            self.feishin_config = new_cfg
+            self.subsonic = SubsonicClient(
+                new_cfg.get("server_url", ""),
+                new_cfg.get("server_username", ""),
+                new_cfg.get("server_password", ""),
+            )
+            remote_changed = any(
+                str(old_cfg.get(k, "") or "") != str(new_cfg.get(k, "") or "")
+                for k in ("remote_url", "remote_username", "remote_password")
+            )
+            if remote_changed and hasattr(self, "feishin_remote") and self.feishin_remote is not None:
+                self.feishin_remote.stop()
+                self.feishin_ready = False
+                self.feishin_connected = False
+                self.feishin_remote = FeishinRemoteClient(
+                    new_cfg.get("remote_url", "ws://127.0.0.1:4333"),
+                    new_cfg.get("remote_username", ""),
+                    new_cfg.get("remote_password", ""),
+                )
+                self.feishin_remote.start()
+            log.info("Auto-reloaded updated jennalz_feishin.json from disk")
+        except Exception:
+            log.debug("Could not auto-reload jennalz_feishin.json", exc_info=True)
 
     @staticmethod
     def _get_running_feishin_pids() -> list[int]:
@@ -6367,15 +8924,22 @@ catch {
             self.feishin_notepad_path = draft
             self.json_osk_status = ""
 
+            if self._active_mode != "pc":
+                hide_windows_desktop()
             try:
                 if self.root.winfo_exists():
                     self.root.attributes("-topmost", False)
-                    if self._active_mode == "hub":
-                        self.root.lower()
+                    if IS_WINDOWS:
+                        root_hwnd = top_level_hwnd(int(self.root.winfo_id()))
+                        if root_hwnd:
+                            user32.SetWindowPos(
+                                wintypes.HWND(root_hwnd), HWND_NOTOPMOST, 0, 0, 0, 0,
+                                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
+                            )
             except tk.TclError:
                 pass
             notepad = Path(os.environ.get("WINDIR", r"C:\Windows")) / "System32" / "notepad.exe"
-            if notepad.is_file():
+            if not notepad.is_file():
                 notepad = Path(shutil.which("notepad.exe") or "notepad.exe")
             notepad_startupinfo = None
             if IS_WINDOWS:
@@ -6398,25 +8962,34 @@ catch {
             self.root.after(900, self._show_json_osk)
         except Exception as exc:
             log.exception("Could not open Feishin JSON editor")
-            messagebox.showerror("JENNALZHub · FEISHIN", f"Impossible d'ouvrir le fichier JSON :\n{exc}", parent=self.root)
+            self._show_messagebox("error", "JENNALZHub · FEISHIN", f"Impossible d'ouvrir le fichier JSON :\n{exc}", parent=self.root)
 
     def _find_feishin_notepad_hwnd(self) -> int | None:
         if not IS_WINDOWS or not self.feishin_notepad_path:
             return None
         target = self.feishin_notepad_path.name.casefold()
+        target_stem = self.feishin_notepad_path.stem.casefold()
         found: list[int] = []
+        fallback_notepad: list[int] = []
+
         def enum_cb(hwnd, _lparam):
             try:
                 value = int(hwnd) if isinstance(hwnd, int) else int(getattr(hwnd, "value", 0) or 0)
                 if not value or not _hwnd_is_visible(value):
                     return True
                 title = get_window_title(value).casefold()
-                if target in title:
+                if target in title or (target_stem and target_stem in title):
                     found.append(value)
                     return False
                 if self.feishin_notepad_pid and get_window_pid(value) == self.feishin_notepad_pid:
                     found.append(value)
                     return False
+                cls_name = get_window_class(value).casefold()
+                if cls_name == "notepad":
+                    if "jennalzhub_feishin_config_edit" in title:
+                        found.append(value)
+                        return False
+                    fallback_notepad.append(value)
             except Exception:
                 pass
             return True
@@ -6424,7 +8997,9 @@ catch {
             user32.EnumWindows(WNDENUMPROC(enum_cb), 0)
         except Exception:
             log.debug("Notepad window enumeration failed", exc_info=True)
-        return found[0] if found else None
+        if found:
+            return found[0]
+        return fallback_notepad[0] if fallback_notepad else None
 
     def _focus_feishin_notepad(self, attempt: int = 0) -> None:
         """Place the unique JENNALZ JSON draft on its monitor and maximize it in front."""
@@ -6488,123 +9063,250 @@ catch {
         except tk.TclError:
             return False
 
-    def _show_json_osk(self) -> None:
-        """Show a controller OSK over maximized Notepad without stealing text focus."""
-        if self._json_osk_is_open():
+
+    def _cancel_json_osk_guard(self) -> None:
+        after_id = getattr(self, "_json_osk_guard_after_id", None)
+        self._json_osk_guard_after_id = None
+        if after_id is not None:
+            try:
+                self.root.after_cancel(after_id)
+            except tk.TclError:
+                pass
+
+    def _schedule_json_osk_guard(self, delay_ms: int = 450) -> None:
+        self._cancel_json_osk_guard()
+        if not self._json_osk_is_open() or self._closed or self._exiting_to_desktop:
             return
-        self._focus_feishin_notepad()
+        try:
+            self._json_osk_guard_after_id = self.root.after(max(150, int(delay_ms)), self._keep_json_osk_topmost)
+        except tk.TclError:
+            self._json_osk_guard_after_id = None
+
+    def _apply_osk_noactivate_styles(self, win: tk.Toplevel) -> int:
+        """Apply WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW to the real top-level OSK HWND."""
+        hwnd = top_level_hwnd(int(win.winfo_id())) or int(win.winfo_id())
+        if not hwnd:
+            return 0
+        try:
+            get_long = getattr(user32, "GetWindowLongPtrW", None) or user32.GetWindowLongW
+            set_long = getattr(user32, "SetWindowLongPtrW", None) or user32.SetWindowLongW
+            get_long.argtypes = [wintypes.HWND, ctypes.c_int]
+            get_long.restype = ctypes.c_ssize_t
+            set_long.argtypes = [wintypes.HWND, ctypes.c_int, ctypes.c_ssize_t]
+            set_long.restype = ctypes.c_ssize_t
+            style = int(get_long(wintypes.HWND(hwnd), -20))
+            set_long(wintypes.HWND(hwnd), -20, style | 0x08000000 | 0x00000080)
+        except Exception:
+            log.debug("Could not update extended styles on controller OSK HWND=%s", hwnd, exc_info=True)
+        return hwnd
+
+    def _keep_json_osk_topmost(self) -> None:
+        self._json_osk_guard_after_id = None
+        if not self._json_osk_is_open() or self._closed or self._exiting_to_desktop:
+            return
+        win = self.json_osk_win
+        try:
+            if win is not None and win.winfo_exists():
+                if not win.winfo_viewable():
+                    win.deiconify()
+                    win.update_idletasks()
+                win.attributes("-topmost", True)
+                if IS_WINDOWS:
+                    hwnd = self._apply_osk_noactivate_styles(win)
+                    if hwnd:
+                        user32.ShowWindow(wintypes.HWND(hwnd), 4)
+                        user32.SetWindowPos(
+                            wintypes.HWND(hwnd), HWND_TOPMOST, 0, 0, 0, 0,
+                            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW,
+                        )
+        except Exception:
+            log.debug("Controller OSK topmost keep-alive failed", exc_info=True)
+        self._schedule_json_osk_guard(450)
+
+    def _show_json_osk(self, mode: str = "feishin", target_hwnd: int | None = None) -> None:
+        """Show the integrated controller keyboard cleanly in foreground without stealing focus."""
+        if self._json_osk_is_open():
+            log.warning("Controller OSK request ignored because another OSK window is already open (mode=%s)", getattr(self, "json_osk_mode", "unknown"))
+            return
+        mode = "universal" if mode == "universal" else "feishin"
+        self.json_osk_mode = mode
+        self.json_osk_target_hwnd = int(target_hwnd) if target_hwnd else None
+        if mode == "feishin":
+            self._focus_feishin_notepad()
+        elif self.json_osk_target_hwnd and _hwnd_is_valid(self.json_osk_target_hwnd):
+            target = int(top_level_hwnd(self.json_osk_target_hwnd) or self.json_osk_target_hwnd)
+            foreground = int(top_level_hwnd(get_foreground_window()) or get_foreground_window() or 0)
+            if foreground != target:
+                bring_hwnd_to_front(target)
+
         self.json_osk_shift = False
         self.json_osk_status = ""
         self.json_osk_symbols = False
-        self.json_osk_alpha_rows = [
-            ["ENTER_SAVE", "ESCAPE_DISCARD"],
-            list("1234567890"),
-            list("qwertyuiop"),
-            list("asdfghjkl"),
-            list("zxcvbnm"),
-            ["SHIFT", "SYM", "_", "-", ".", "/", ":", "@", "SPACE"],
-            ["BACK", "TAB", "←", "→", "↑", "↓"],
-        ]
-        self.json_osk_symbol_rows = [
-            ["ENTER_SAVE", "ESCAPE_DISCARD"],
-            list("!?#$%&*+="),
-            ["|", "\\", ";", "<", ">", ",", "^", "`", "~"],
-            ["{", "}", "[", "]", '"', "'", "(", ")"],
-            ["SYM", "SPACE", "BACK", "TAB", "←", "→", "↑", "↓"],
-        ]
+        if mode == "universal":
+            self.json_osk_alpha_rows = [
+                ["ENTER", "CLOSE"], list("1234567890"), list("qwertyuiop"),
+                list("asdfghjkl"), list("zxcvbnm"),
+                ["SHIFT", "SYM", "_", "-", ".", "/", ":", "@", "SPACE"],
+                ["BACK", "TAB", "←", "→", "↑", "↓"],
+            ]
+            self.json_osk_symbol_rows = [
+                ["ENTER", "CLOSE"], list("!?#$%&*+="),
+                ["|", "\\", ";", "<", ">", ",", "^", "`", "~"],
+                ["{", "}", "[", "]", '"', "'", "(", ")"],
+                ["SYM", "SPACE", "BACK", "TAB", "ENTER", "←", "→", "↑", "↓"],
+            ]
+        else:
+            self.json_osk_alpha_rows = [
+                ["ENTER_SAVE", "ESCAPE_DISCARD"], list("1234567890"), list("qwertyuiop"),
+                list("asdfghjkl"), list("zxcvbnm"),
+                ["SHIFT", "SYM", "_", "-", ".", "/", ":", "@", "SPACE"],
+                ["BACK", "TAB", "←", "→", "↑", "↓"],
+            ]
+            self.json_osk_symbol_rows = [
+                ["ENTER_SAVE", "ESCAPE_DISCARD"], list("!?#$%&*+="),
+                ["|", "\\", ";", "<", ">", ",", "^", "`", "~"],
+                ["{", "}", "[", "]", '"', "'", "(", ")"],
+                ["SYM", "SPACE", "BACK", "TAB", "ENTER", "←", "→", "↑", "↓"],
+            ]
         self.json_osk_rows = self.json_osk_alpha_rows
         self.json_osk_row = 2
         self.json_osk_col = 0
+
+        self._refresh_ui_scale(self.root)
+        _, _, work_left, work_top, work_w, work_h = _get_monitor_metrics(self.root)
         win = tk.Toplevel(self.root)
         self.json_osk_win = win
+        win.withdraw()
         try:
             win.transient("")
         except tk.TclError:
             pass
-        win.withdraw()
         win.overrideredirect(True)
-        win.configure(bg="#0C1424")
+        win.configure(bg="#0C1424", cursor="none")
         win.attributes("-topmost", True)
-        screen_w = win.winfo_screenwidth()
-        screen_h = win.winfo_screenheight()
-        width = min(1240, max(760, screen_w - 36))
-        # A compact bottom-center keyboard leaves the JSON content above it
-        # readable while keeping all seven rows usable with a controller.
-        height = min(390, max(320, int(screen_h * 0.36)))
-        x = max(0, (screen_w - width) // 2)
-        y = max(0, screen_h - height - 14)
+        width = min(self._s(1240), max(self._s(740), work_w - self._s(36)))
+        height = min(self._s(395), max(self._s(300), int(work_h * 0.36)))
+        x = work_left + max(0, (work_w - width) // 2)
+        y = work_top + max(0, work_h - height - self._s(12))
         win.geometry(f"{width}x{height}+{x}+{y}")
-        canvas = tk.Canvas(win, bg="#0C1424", highlightthickness=0, bd=0)
+        canvas = tk.Canvas(win, bg="#0C1424", highlightthickness=0, bd=0, takefocus=False, cursor="none")
         canvas.pack(fill="both", expand=True)
         self.json_osk_canvas = canvas
-        canvas.bind("<Button-1>", self._json_osk_mouse_click)
         canvas.bind("<Configure>", lambda _event: self._draw_json_osk())
-        win.protocol("WM_DELETE_WINDOW", self._discard_feishin_json_and_close)
+        win.protocol("WM_DELETE_WINDOW", self._close_json_osk if mode == "universal" else self._discard_feishin_json_and_close)
+        win.update_idletasks()
 
         if IS_WINDOWS:
             try:
-                hwnd = int(win.winfo_id())
-                get_long = getattr(user32, "GetWindowLongPtrW", user32.GetWindowLongW)
-                set_long = getattr(user32, "SetWindowLongPtrW", user32.SetWindowLongW)
-                get_long.argtypes = [wintypes.HWND, ctypes.c_int]
-                get_long.restype = ctypes.c_ssize_t
-                set_long.argtypes = [wintypes.HWND, ctypes.c_int, ctypes.c_ssize_t]
-                set_long.restype = ctypes.c_ssize_t
-                style = int(get_long(wintypes.HWND(hwnd), -20))
-                set_long(wintypes.HWND(hwnd), -20, style | 0x08000000 | 0x00000080)
-                user32.ShowWindow(wintypes.HWND(hwnd), 4)
-                user32.SetWindowPos(wintypes.HWND(hwnd), HWND_TOPMOST, x, y, width, height,
-                                    SWP_NOACTIVATE | SWP_SHOWWINDOW)
+                self._apply_osk_noactivate_styles(win)
+                win.deiconify()
+                win.update_idletasks()
+                hwnd = self._apply_osk_noactivate_styles(win)
+                if hwnd:
+                    user32.ShowWindow(wintypes.HWND(hwnd), 4)  # SW_SHOWNOACTIVATE
+                    user32.SetWindowPos(
+                        wintypes.HWND(hwnd), HWND_TOPMOST, x, y, width, height,
+                        SWP_NOACTIVATE | SWP_SHOWWINDOW,
+                    )
             except Exception:
-                log.exception("Could not apply no-activate style to controller OSK")
+                log.exception("Could not apply WS_EX_NOACTIVATE to controller OSK; falling back to deiconify")
                 win.deiconify()
         else:
             win.deiconify()
+
         self._draw_json_osk()
-        self.root.after(140, self._focus_feishin_notepad)
+        try:
+            win.update()
+        except tk.TclError:
+            pass
+        if mode == "feishin":
+            self._focus_feishin_notepad()
+            self.root.after(140, self._focus_feishin_notepad)
+        else:
+            self._verify_universal_osk_target()
+            self.root.after(140, self._verify_universal_osk_target)
         self.root.after(260, self._ensure_json_osk_visible)
-        log.info("Controller on-screen keyboard opened over maximized JENNALZ JSON draft")
+        self._schedule_json_osk_guard(450)
+        self._sync_input_firewall_state()
+        log.info("Controller OSK opened: mode=%s, target_hwnd=%s, bounds=%sx%s+%s+%s",
+                 mode, self.json_osk_target_hwnd, width, height, x, y)
+
+    def _verify_universal_osk_target(self) -> None:
+        if not self._json_osk_is_open() or getattr(self, "json_osk_mode", "") != "universal":
+            return
+        foreground = top_level_hwnd(get_foreground_window())
+        own = self._own_window_hwnds()
+        if (not foreground or foreground in own) and self.json_osk_target_hwnd and _hwnd_is_valid(self.json_osk_target_hwnd):
+            bring_hwnd_to_front(top_level_hwnd(self.json_osk_target_hwnd) or self.json_osk_target_hwnd)
+        self._draw_json_osk()
 
     def _ensure_json_osk_visible(self) -> None:
-        """Recover the integrated controller keyboard if Windows/Tk hid its HWND."""
+        """Recover the integrated keyboard HWND without activating it or stealing text focus."""
         win = self.json_osk_win
         if win is None:
             return
         try:
             if not win.winfo_exists():
                 return
-            win.update_idletasks()
             if not win.winfo_viewable():
                 win.deiconify()
+            win.update_idletasks()
+            mode = getattr(self, "json_osk_mode", "feishin")
             win.attributes("-topmost", True)
             if IS_WINDOWS:
-                hwnd = int(win.winfo_id())
-                user32.SetWindowPos(wintypes.HWND(hwnd), HWND_TOPMOST, 0, 0, 0, 0,
-                                    0x0001 | 0x0002 | 0x0010)
+                hwnd = self._apply_osk_noactivate_styles(win)
+                if hwnd:
+                    user32.ShowWindow(wintypes.HWND(hwnd), 4)
+                    user32.SetWindowPos(
+                        wintypes.HWND(hwnd), HWND_TOPMOST, 0, 0, 0, 0,
+                        SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW,
+                    )
+            if mode == "feishin":
+                self._focus_feishin_notepad()
+            else:
+                self._verify_universal_osk_target()
             self._draw_json_osk()
-            log.info("Controller OSK visibility verified (visible=%s)", bool(win.winfo_viewable()))
+            log.info("Controller OSK visibility verified (visible=%s, mode=%s)",
+                     bool(win.winfo_viewable()), mode)
         except Exception:
             log.exception("Could not restore controller OSK visibility")
+
+    def _json_osk_layout(self, width: int, height: int) -> tuple[float, float, float, float, float]:
+        row_count = max(1, len(self.json_osk_rows))
+        top = float(self._s(58))
+        footer_reserve = float(self._s(34))
+        gap_y = float(max(3, self._s(5)))
+        gap_x = float(max(3, self._s(6)))
+        usable_h = max(float(self._s(140)), float(height) - top - footer_reserve)
+        row_h = min(float(self._s(52)), max(float(self._s(26)), (usable_h - (row_count - 1) * gap_y) / row_count))
+        margin_x = float(self._s(44))
+        return top, row_h, gap_x, gap_y, margin_x
 
     def _draw_json_osk(self) -> None:
         if not self._json_osk_is_open() or self.json_osk_canvas is None:
             return
         canvas = self.json_osk_canvas
         canvas.delete("all")
-        width = max(760, canvas.winfo_width())
-        height = max(280, canvas.winfo_height())
-        canvas.create_rectangle(12, 8, width - 12, 44, fill="#111E33", outline="#263B5B", width=1)
-        canvas.create_text(32, 26, anchor="w", text=self._t("JENNALZHub · CLAVIER MANETTE"),
-                           fill=TEXT, font=("Segoe UI", 14, "bold"))
-        canvas.create_text(width - 32, 26, anchor="e", text=self._t("D-PAD : NAVIGUER   •   ✕ : TAPER   •   ○ : IGNORER + FERMER"),
-                           fill=ACCENT, font=("Segoe UI", 8, "bold"))
-        top = 52
-        row_h = min(44, max(30, (height - top - 44) // len(self.json_osk_rows)))
-        gap_y = 5
-        gap_x = 6
+        width = max(self._s(740), canvas.winfo_width())
+        height = max(self._s(300), canvas.winfo_height())
+        mode = getattr(self, "json_osk_mode", "feishin")
+        title = "JENNALZHub · CLAVIER MANETTE"
+        hint = (
+            "D-PAD / STICK : NAVIGUER   •   ✕ : TAPER   •   □ : EFFACER   •   △ : ESPACE   •   START : ENTRÉE   •   ○ : FERMER"
+            if mode == "universal" else
+            "D-PAD : NAVIGUER   •   ✕ : TAPER   •   ○ : IGNORER + FERMER"
+        )
+        canvas.create_rectangle(self._s(12), self._s(8), width - self._s(12), self._s(50),
+                                fill="#111E33", outline="#263B5B", width=1)
+        canvas.create_text(self._s(28), self._s(29), anchor="w", text=self._t(title),
+                           fill=TEXT, font=("Segoe UI", self._f(13, 10), "bold"))
+        canvas.create_text(width - self._s(28), self._s(29), anchor="e", text=self._t(hint),
+                           fill=ACCENT, font=("Segoe UI", self._f(8.5 if mode == "universal" else 9.0, 7), "bold"))
+
+        top, row_h, gap_x, gap_y, margin_x = self._json_osk_layout(width, height)
         for row_idx, keys in enumerate(self.json_osk_rows):
             count = len(keys)
-            key_w = (width - 44 - max(0, count - 1) * gap_x) / count
+            key_w = (width - margin_x - max(0, count - 1) * gap_x) / count
             used_w = count * key_w + max(0, count - 1) * gap_x
             row_x = (width - used_w) / 2
             y1 = top + row_idx * (row_h + gap_y)
@@ -6613,42 +9315,52 @@ catch {
                 x2 = x1 + key_w
                 y2 = y1 + row_h
                 selected = row_idx == self.json_osk_row and col_idx == self.json_osk_col
-                is_action_key = key in ("ENTER_SAVE", "ESCAPE_DISCARD")
-                fill = ("#245A52" if key == "ENTER_SAVE" else "#653149") if is_action_key else ("#284F76" if selected else "#17263C")
+                if mode == "universal":
+                    is_action_key = key in ("ENTER", "CLOSE")
+                    base_fill = "#245A52" if key == "ENTER" else "#653149"
+                else:
+                    is_action_key = key in ("ENTER_SAVE", "ESCAPE_DISCARD")
+                    base_fill = "#245A52" if key == "ENTER_SAVE" else "#653149"
+                fill = base_fill if is_action_key else ("#284F76" if selected else "#17263C")
                 if selected:
-                    fill = "#347A70" if key == "ENTER_SAVE" else ("#85415D" if key == "ESCAPE_DISCARD" else "#284F76")
+                    fill = ("#347A70" if key in ("ENTER_SAVE", "ENTER") else
+                            "#85415D" if key in ("ESCAPE_DISCARD", "CLOSE") else "#284F76")
                 outline = "#9DD9FF" if selected else "#344967"
                 canvas.create_rectangle(x1, y1, x2, y2, fill=fill, outline=outline, width=2 if selected else 1)
                 display_key = key.upper() if self.json_osk_shift and len(key) == 1 and key.isalpha() else key
                 labels = {
-                    "SPACE": self._t("ESPACE"), "BACK": "⌫",
-                    "ENTER_SAVE": self._t("ENTER\nSAUVER + FERMER"),
+                    "SPACE": self._t("ESPACE"), "BACK": "⌫", "CLOSE": self._t("FERMER"),
+                    "ENTER": "ENTER", "ENTER_SAVE": self._t("ENTER\nSAUVER + FERMER"),
                     "ESCAPE_DISCARD": self._t("ESCAPE\nIGNORER + FERMER"),
                     "SHIFT": "SHIFT ↑" if self.json_osk_shift else "SHIFT",
                     "SYM": "ABC" if self.json_osk_symbols else "SYM",
                 }
                 label = labels.get(key, display_key)
-                font_size = 7 if len(label) > 13 else (8 if len(label) > 8 else 10)
-                canvas.create_text((x1 + x2) / 2, (y1 + y2) / 2, text=label,
-                                   width=max(48, key_w - 12), justify="center",
-                                   fill=TEXT, font=("Segoe UI", font_size, "bold"))
-        footer = self.json_osk_status or self._t("Notepad garde le focus texte : les touches sont envoyées au document JSON.")
-        canvas.create_text(22, height - 12, anchor="sw", text=footer,
-                           fill="#F0B7A8" if self.json_osk_status else MUTED, font=("Segoe UI", 8))
+                base_pt = 8.0 if len(label) > 13 else (9.0 if len(label) > 8 else 11.0)
+                canvas.create_text(
+                    (x1 + x2) / 2, (y1 + y2) / 2, text=label,
+                    width=max(self._s(40), key_w - self._s(10)), justify="center",
+                    fill=TEXT, font=("Segoe UI", self._f(base_pt, 8), "bold"),
+                )
+        footer = self.json_osk_status or (
+            self._t("Saisie envoyée vers la fenêtre active ; le clavier ne prend pas le focus.")
+            if mode == "universal" else
+            self._t("Notepad garde le focus texte : les touches sont envoyées au document JSON.")
+        )
+        canvas.create_text(self._s(22), height - self._s(10), anchor="sw", text=footer,
+                           fill="#F0B7A8" if self.json_osk_status else MUTED,
+                           font=("Segoe UI", self._f(9.0, 8)))
 
     def _json_osk_mouse_click(self, event) -> None:
         if not self._json_osk_is_open() or self.json_osk_canvas is None:
             return
         canvas = self.json_osk_canvas
-        width = max(760, canvas.winfo_width())
-        height = max(280, canvas.winfo_height())
-        top = 48
-        row_h = min(44, max(30, (height - top - 44) // len(self.json_osk_rows)))
-        gap_y = 5
-        gap_x = 6
+        width = max(self._s(740), canvas.winfo_width())
+        height = max(self._s(300), canvas.winfo_height())
+        top, row_h, gap_x, gap_y, margin_x = self._json_osk_layout(width, height)
         for row_idx, keys in enumerate(self.json_osk_rows):
             count = len(keys)
-            key_w = (width - 44 - max(0, count - 1) * gap_x) / count
+            key_w = (width - margin_x - max(0, count - 1) * gap_x) / count
             used_w = count * key_w + max(0, count - 1) * gap_x
             row_x = (width - used_w) / 2
             y1 = top + row_idx * (row_h + gap_y)
@@ -6672,6 +9384,7 @@ catch {
             self.json_osk_col = min(self.json_osk_col, len(self.json_osk_rows[self.json_osk_row]) - 1)
         self._draw_json_osk()
 
+
     def _activate_json_osk_key(self) -> None:
         if not self._json_osk_is_open() or not self.json_osk_rows:
             return
@@ -6687,6 +9400,40 @@ catch {
             self.json_osk_col = min(self.json_osk_col, len(self.json_osk_rows[self.json_osk_row]) - 1)
             self._draw_json_osk()
             return
+
+        mode = getattr(self, "json_osk_mode", "feishin")
+        if mode == "universal":
+            if key == "CLOSE":
+                log.info("Universal controller OSK closed by on-screen CLOSE")
+                self._close_json_osk()
+                return
+            special_vk = {"BACK": VK_BACK, "TAB": VK_TAB, "ENTER": VK_RETURN,
+                          "SPACE": VK_SPACE, "←": VK_LEFT, "→": VK_RIGHT,
+                          "↑": VK_UP, "↓": VK_DOWN}
+            if key in special_vk:
+                self._send_universal_osk_key(virtual_key=special_vk[key], action_name=key)
+                if key == "ENTER":
+                    log.info("Universal controller OSK submitted & closed by ENTER")
+                    self._close_json_osk()
+                return
+            shifted_symbols = {
+                "1": "!", "2": "@", "3": "#", "4": "$", "5": "%",
+                "6": "^", "7": "&", "8": "*", "9": "(", "0": ")",
+                "-": "_", "=": "+", "[": "{", "]": "}", "\\": "|",
+                ";": ":", "'": '"', ",": "<", ".": ">", "/": "?", "`": "~",
+            }
+            value = key
+            if self.json_osk_shift and len(key) == 1 and key.isalpha():
+                value = key.upper()
+                self.json_osk_shift = False
+                self._draw_json_osk()
+            elif self.json_osk_shift and len(key) == 1 and not self.json_osk_symbols:
+                value = shifted_symbols.get(key, key)
+                self.json_osk_shift = False
+                self._draw_json_osk()
+            self._send_universal_osk_key(text=value, action_name="character")
+            return
+
         if key == "ENTER_SAVE":
             self._save_feishin_json_and_close()
             return
@@ -6696,14 +9443,14 @@ catch {
         if not self._focus_feishin_notepad_for_input():
             self.json_osk_status = self._t("Notepad n'est pas au premier plan ; saisie suspendue.")
             self._draw_json_osk()
-            log.warning("OSK input blocked because Feishin JSON Notepad is not the foreground app")
+            log.warning("Feishin OSK input blocked because Notepad is not foreground")
             return
-        special_vk = {"BACK": 0x08, "TAB": VK_TAB, "ENTER": VK_RETURN,
+        special_vk = {"BACK": VK_BACK, "TAB": VK_TAB, "ENTER": VK_RETURN,
                       "←": VK_LEFT, "→": VK_RIGHT, "↑": VK_UP, "↓": VK_DOWN}
         if key == "SPACE":
-            send_key_press(0x20)
+            send_key_press(VK_SPACE, extra_info=JENNALZ_OSK_EXTRA_INFO)
         elif key in special_vk:
-            send_key_press(special_vk[key])
+            send_key_press(special_vk[key], extra_info=JENNALZ_OSK_EXTRA_INFO)
         else:
             shifted_symbols = {
                 "1": "!", "2": "@", "3": "#", "4": "$", "5": "%",
@@ -6711,14 +9458,18 @@ catch {
                 "-": "_", "=": "+", "[": "{", "]": "}", "\\": "|",
                 ";": ":", "'": '"', ",": "<", ".": ">", "/": "?", "`": "~",
             }
-            if self.json_osk_shift and len(key) == 1 and not getattr(self, "json_osk_symbols", False):
-                value = key.upper() if key.isalpha() else shifted_symbols.get(key, key)
+            if self.json_osk_shift and len(key) == 1 and key.isalpha():
+                value = key.upper()
+                self.json_osk_shift = False
+                self._draw_json_osk()
+            elif self.json_osk_shift and len(key) == 1 and not self.json_osk_symbols:
+                value = shifted_symbols.get(key, key)
                 self.json_osk_shift = False
                 self._draw_json_osk()
             else:
                 value = key
-            send_unicode_text(value)
-            log.debug("Controller OSK typed %r", value)
+            send_unicode_text(value, extra_info=JENNALZ_OSK_EXTRA_INFO)
+            log.debug("Feishin controller OSK typed %r", value)
 
     def _focus_feishin_notepad_for_input(self) -> bool:
         hwnd = self._find_feishin_notepad_hwnd()
@@ -6739,7 +9490,7 @@ catch {
             self.json_osk_status = self._t("Notepad est introuvable ; impossible d'enregistrer.")
             self._draw_json_osk()
             return
-        sent = send_key_combo((0x11, ord("S")))
+        sent = send_key_combo((0x11, ord("S")), extra_info=JENNALZ_OSK_EXTRA_INFO)
         log.info("Save requested for JENNALZ Feishin JSON draft (sent=%s)", sent)
         self.json_osk_status = self._t("ENREGISTREMENT DU JSON…")
         self._draw_json_osk()
@@ -6770,18 +9521,28 @@ catch {
 
     def _close_notepad_after_saved_draft(self) -> None:
         if self._focus_feishin_notepad_for_input():
-            send_key_combo((0x12, 0x73))  # Alt+F4; draft has already been saved/committed.
-        self.root.after(250, self._finish_json_osk_close, 0)
+            # On Windows 11 tabbed Notepad, Ctrl+W closes only the draft tab;
+            # on classic Notepad (still open after 150ms), fall back to Alt+F4.
+            send_key_combo((0x11, ord("W")), extra_info=JENNALZ_OSK_EXTRA_INFO)
+            def _fallback_alt_f4() -> None:
+                if self._find_feishin_notepad_hwnd() and self._focus_feishin_notepad_for_input():
+                    send_key_combo((0x12, 0x73), extra_info=JENNALZ_OSK_EXTRA_INFO)
+            self.root.after(150, _fallback_alt_f4)
+        self.root.after(340, self._finish_json_osk_close, 0)
 
     def _discard_feishin_json_and_close(self) -> None:
         """Discard edits in the temporary draft, dismissing Notepad's native prompt safely."""
         if not self._json_osk_is_open() and not self.feishin_editor_draft_path:
             return
         if self._focus_feishin_notepad_for_input():
-            send_key_combo((0x12, 0x73))  # Alt+F4; draft is separate from the live config.
+            send_key_combo((0x11, ord("W")), extra_info=JENNALZ_OSK_EXTRA_INFO)
+            def _fallback_alt_f4_discard() -> None:
+                if self._find_feishin_notepad_hwnd() and self._focus_feishin_notepad_for_input():
+                    send_key_combo((0x12, 0x73), extra_info=JENNALZ_OSK_EXTRA_INFO)
+            self.root.after(140, _fallback_alt_f4_discard)
         self.json_osk_status = "Discarding draft…"
         self._draw_json_osk()
-        self.root.after(180, self._click_notepad_discard_prompt, 0)
+        self.root.after(280, self._click_notepad_discard_prompt, 0)
 
     def _click_notepad_discard_prompt(self, attempt: int = 0) -> None:
         """Click the localized Notepad 'Don't Save' button without affecting other dialogs."""
@@ -6987,23 +9748,74 @@ exit 2
         except tk.TclError:
             log.debug("Could not restore the editor calling context", exc_info=True)
 
+
+    def _resume_ds4_after_universal_osk(self, exe_override: str | None = None, attempt: int = 0) -> None:
+        """Re-enable DS4Windows after closing the PC Mode controller keyboard if OSK paused it."""
+        if self._closed or self._exiting_to_desktop or self._active_mode != "pc":
+            return
+        if getattr(self, "_bluetooth_cycle_in_progress", False) or getattr(self, "_ds4windows_stopping", False):
+            if attempt < 28:
+                try:
+                    self.root.after(250, lambda ex=exe_override, idx=attempt + 1: self._resume_ds4_after_universal_osk(ex, idx))
+                except tk.TclError:
+                    pass
+            return
+        self._ds4_user_disabled = False
+        self._ds4_enforce_off_until = 0.0
+        self._ds4_off_watchdog_gen = int(getattr(self, "_ds4_off_watchdog_gen", 0)) + 1
+        self._ds4_toggle_lock_until = 0.0
+        if exe_override and not self.ds4windows_exe_path:
+            self.ds4windows_exe_path = exe_override
+        log.info("Resuming DS4Windows after closing PC Mode controller keyboard (exe=%s)", self.ds4windows_exe_path)
+        self._start_ds4windows(automatic=False)
+
     def _close_json_osk(self) -> None:
-        """Hide only the OSK; the JSON editor remains open until explicit save/discard."""
+        """Close integrated OSK; universal mode returns focus to its captured application."""
+        self._cancel_json_osk_guard()
         win = self.json_osk_win
+        mode = getattr(self, "json_osk_mode", "feishin")
+        target = getattr(self, "json_osk_target_hwnd", None)
+        rearm_ds4 = (mode == "universal" and bool(getattr(self, "_ds4_paused_by_universal_osk", False)))
+        paused_ds4_exe = getattr(self, "_ds4_paused_by_universal_osk_exe", None)
+        if mode == "universal":
+            self._ds4_paused_by_universal_osk = False
+            self._ds4_paused_by_universal_osk_exe = None
+        shield_gen = None
+        if mode == "universal" and not self._closed and not self._exiting_to_desktop:
+            shield_gen = self._engage_closing_focus_shield()
         self.json_osk_win = None
         self.json_osk_canvas = None
         self.json_osk_rows = []
+        self.json_osk_alpha_rows = []
+        self.json_osk_symbol_rows = []
         self.json_osk_row = 0
         self.json_osk_col = 0
         self.json_osk_shift = False
         self.json_osk_symbols = False
+        self.json_osk_mode = "feishin"
+        self.json_osk_target_hwnd = None
         if win is not None:
             try:
                 if win.winfo_exists():
                     win.destroy()
             except tk.TclError:
                 pass
-        log.info("Controller on-screen keyboard hidden")
+        self._sync_input_firewall_state()
+        if shield_gen is not None:
+            valid_target = int(top_level_hwnd(target) or target) if (target and _hwnd_is_valid(target)) else None
+            self._restore_target_after_input_release(
+                valid_target,
+                use_focus_input=False,
+                after_callback=(
+                    (lambda ex=paused_ds4_exe: self._resume_ds4_after_universal_osk(ex, 0))
+                    if rearm_ds4 else None
+                ),
+                shield_gen=shield_gen,
+            )
+        elif rearm_ds4 and not self._closed and not self._exiting_to_desktop:
+            self._resume_ds4_after_universal_osk(paused_ds4_exe, 0)
+        log.info("Controller on-screen keyboard closed (previous mode=%s, target_hwnd=%s, rearm_ds4=%s)",
+                 mode, target, rearm_ds4)
 
     def _reconnect_feishin(self) -> None:
         try:
@@ -7012,6 +9824,10 @@ exit 2
             loaded = json.loads(self.feishin_config_path.read_text(encoding="utf-8-sig"))
             if not isinstance(loaded, dict):
                 raise ValueError("jennalz_feishin.json must contain a JSON object")
+            try:
+                self._feishin_config_mtime_ns = self.feishin_config_path.stat().st_mtime_ns
+            except OSError:
+                pass
             defaults = {
                 "remote_url": "ws://127.0.0.1:4333",
                 "remote_username": "",
@@ -7048,62 +9864,44 @@ exit 2
             log.exception("Could not reload Feishin configuration")
         self._refresh_feishin_overlay()
 
+
     def _set_overlay_geometry(self, width: int, height: int) -> None:
-        """Fit content, preserve display gutters, and center the quick bar."""
+        """Fit JENNALZBar to the active monitor work area with DPI/resolution-aware sizing."""
         if not self._overlay_exists() or self.overlay_win is None:
             return
         try:
             win = self.overlay_win
+            self._refresh_ui_scale(win)
+            _, _, work_left, work_top, work_w, work_h = _get_monitor_metrics(win)
             win.update_idletasks()
-            sw = win.winfo_screenwidth()
-            sh = win.winfo_screenheight()
-            work_left, work_top, work_right, work_bottom = 0, 0, sw, sh
-            # In PC MODE use the actual Windows work area (taskbar excluded),
-            # rather than positioning against the full monitor and letting the
-            # taskbar cover the final row. Fall back safely on non-Windows.
-            if IS_WINDOWS:
-                try:
-                    class _WORKAREA_RECT(ctypes.Structure):
-                        _fields_ = [("left", wintypes.LONG), ("top", wintypes.LONG),
-                                    ("right", wintypes.LONG), ("bottom", wintypes.LONG)]
-                    rect = _WORKAREA_RECT()
-                    if user32.SystemParametersInfoW(0x0030, 0, ctypes.byref(rect), 0):
-                        work_left, work_top = int(rect.left), int(rect.top)
-                        work_right, work_bottom = int(rect.right), int(rect.bottom)
-                except Exception:
-                    log.debug("SPI_GETWORKAREA unavailable; using monitor bounds", exc_info=True)
-            # Safety gutters prevent clipping at high DPI while keeping the
-            # full final row inside the usable Windows desktop area.
-            work_w = max(360, work_right - work_left)
-            work_h = max(240, work_bottom - work_top)
-            max_w = max(360, work_w - 40)
-            max_h = max(240, work_h - 20)
-            width = max(360, min(int(width), max_w))
-            requested_h = max(0, int(win.winfo_reqheight()))
-            height = max(int(height), requested_h + 8)
-            height = max(240, min(height, max_h))
-            x = work_left + max(0, (work_w - width) // 2)
-            y = work_top + max(0, work_h - height - 8)
-            win.geometry(f"{width}x{height}+{x}+{y}")
+            requested_width = max(self._s(420), self._s(width))
+            requested_height = max(self._s(230), self._s(height))
+            max_w = max(self._s(420), work_w - self._s(24))
+            max_h = max(self._s(230), work_h - self._s(20))
+            final_w = max(self._s(420), min(requested_width, max_w))
+            requested_content_h = max(0, int(win.winfo_reqheight()))
+            final_h = max(requested_height, requested_content_h + self._s(10))
+            final_h = max(self._s(230), min(final_h, max_h))
+            x = work_left + max(0, (work_w - final_w) // 2)
+            y = work_top + max(0, work_h - final_h - self._s(8))
+            win.geometry(f"{final_w}x{final_h}+{x}+{y}")
             win.update_idletasks()
-            log.debug("Overlay geometry fitted: %sx%s+%s+%s (requested=%s, screen=%sx%s)",
-                      width, height, x, y, requested_h, sw, sh)
+            log.debug("JENNALZBar work-area geometry=%sx%s+%s+%s, scale=%.3f, work=%sx%s",
+                      final_w, final_h, x, y, getattr(self, "ui_scale", 1.0), work_w, work_h)
         except tk.TclError:
-            pass
+            log.debug("Could not apply work-area geometry to JENNALZBar", exc_info=True)
 
     def _prepare_overlay_button_row(self, parent, columns: int, *, pady=(3, 5)) -> None:
-        """Create a centered grid row with equal-width buttons at every menu depth."""
+        """Create a centered, fixed-width responsive grid row so FR/EN text swaps never shift widgets."""
         columns = max(1, int(columns))
-        try:
-            screen_w = parent.winfo_screenwidth()
-        except tk.TclError:
-            screen_w = 1280
-        gap = 8
-        available = max(620, min(1280, int(screen_w) - 96))
-        cell_w = min(184, max(124, (available - gap * (columns - 1)) // columns))
+        _, _, _, _, work_w, _ = _get_monitor_metrics(self.overlay_win if self._overlay_exists() else parent)
+        gap = max(4, self._s(8))
+        available = max(self._s(600), min(self._s(1320), work_w - self._s(52)))
+        cell_w = min(self._s(204), max(self._s(110), (available - gap * (columns - 1)) // columns))
         row_w = cell_w * columns + gap * (columns - 1)
-        parent.configure(width=row_w, height=78)
-        parent.pack(anchor="center", pady=pady)
+        row_h = max(self._s(76), int(round(self._f(10.0, 9) * 5.2)))
+        parent.configure(width=row_w, height=row_h)
+        parent.pack(anchor="center", pady=tuple(self._s(v, minimum=0) for v in pady))
         parent.pack_propagate(False)
         parent.grid_propagate(False)
         parent.grid_rowconfigure(0, weight=1)
@@ -7122,6 +9920,7 @@ exit 2
                     pass
         self.overlay_items = []
         self.overlay_selected = 0
+        self.overlay_fixed_labels = []
         self.overlay_browser_canvas = None
         self.overlay_track_label = None
         self.overlay_track_details_label = None
@@ -7131,10 +9930,35 @@ exit 2
         self.overlay_main_volume_label = None
         self.overlay_brightness_label = None
 
+    def _add_overlay_stat_tile(self, parent, text: str, *, fg: str = MINT, bg: str = "#131E33") -> tk.Label:
+        grid_columns = getattr(parent, "_jennalz_grid_columns", None)
+        if grid_columns:
+            column = int(getattr(parent, "_jennalz_grid_next", 0))
+            if column >= int(grid_columns):
+                raise RuntimeError("JENNALZ overlay row received more tiles than configured columns")
+            parent._jennalz_grid_next = column + 1
+            holder = tk.Frame(parent, bg="#0D1424", padx=2, pady=2)
+            holder.grid(row=0, column=column, padx=max(2, self._s(4)), pady=2, sticky="nsew")
+            holder.grid_propagate(False)
+            wraplength = max(self._s(96), int(getattr(parent, "_jennalz_grid_cell_width", 160)) - self._s(16))
+        else:
+            holder = tk.Frame(parent, bg="#0D1424", padx=2, pady=2)
+            holder.pack(side="left", padx=max(2, self._s(3)), pady=2)
+            wraplength = 0
+        lbl = tk.Label(
+            holder, text=text, bg=bg, fg=fg,
+            font=("Segoe UI", self._f(10.5, 9), "bold"),
+            padx=self._s(6), pady=self._s(6), wraplength=wraplength,
+            anchor="center", justify="center",
+        )
+        lbl.pack(fill="both", expand=True)
+        return lbl
+
     def _add_overlay_button(self, parent, title: str, sub: str, action, *, width: int = 16,
                             normal_bg: str = "#1E3352", active_bg: str = "#2D4C7A",
                             anchor: str = "center", compact: bool = False,
-                            button_pady: int | None = None, disabled: bool = False) -> tk.Button:
+                            button_pady: int | None = None, disabled: bool = False,
+                            sub_fn=None) -> tk.Button:
         grid_columns = getattr(parent, "_jennalz_grid_columns", None)
         if grid_columns:
             column = int(getattr(parent, "_jennalz_grid_next", 0))
@@ -7143,61 +9967,182 @@ exit 2
             parent._jennalz_grid_next = column + 1
             holder_pad = 2
             holder = tk.Frame(parent, bg="#0D1424", padx=holder_pad, pady=holder_pad)
-            holder.grid(row=0, column=column, padx=4, pady=2, sticky="nsew")
+            holder.grid(row=0, column=column, padx=max(2, self._s(4)), pady=2, sticky="nsew")
             holder.grid_propagate(False)
-            inner_pady = (7 if compact else 9) if button_pady is None else int(button_pady)
-            wraplength = max(92, int(getattr(parent, "_jennalz_grid_cell_width", 160)) - 24)
-            btn_width = 1
+            inner_pady = self._s(6 if compact else 8) if button_pady is None else self._s(button_pady)
+            wraplength = max(self._s(96), int(getattr(parent, "_jennalz_grid_cell_width", 160)) - self._s(18))
+            btn_kwargs = {"width": 1}
         else:
             holder_pad = 2 if compact else 3
             holder = tk.Frame(parent, bg="#0D1424", padx=holder_pad, pady=holder_pad)
-            holder.pack(side="left", padx=4 if compact else 5, pady=2)
-            inner_pady = (11 if compact else 13) if button_pady is None else int(button_pady)
+            holder.pack(side="left", padx=self._s(4 if compact else 5), pady=2)
+            inner_pady = self._s(10 if compact else 12) if button_pady is None else self._s(button_pady)
             wraplength = 0
-            btn_width = width
+            btn_kwargs = {"width": width, "height": 3}
+        effective_sub = str(sub_fn()) if callable(sub_fn) else sub
+        visible_title = self._t(title)
+        visible_sub = self._t(effective_sub)
         btn = tk.Button(
-            holder, text=f"{self._t(title)}\n{self._t(sub)}",
+            holder, text=f"{visible_title}\n{visible_sub}" if visible_sub else visible_title,
             command=lambda cb=action: self._run_overlay_action(cb),
             bg=normal_bg, fg=TEXT, activebackground=active_bg,
             activeforeground="#FFFFFF", relief="flat", bd=0,
             highlightthickness=0, highlightbackground=normal_bg, highlightcolor=normal_bg,
-            padx=8 if compact else 14, pady=inner_pady, width=btn_width, height=3,
+            padx=self._s(6 if compact else 12), pady=inner_pady,
             wraplength=wraplength,
-            font=("Segoe UI", 8 if compact else 9, "bold"), takefocus=False, cursor="hand2",
+            font=("Segoe UI", self._f(9.5 if compact else 10.5, 8), "bold"), takefocus=False, cursor="none",
             state=tk.DISABLED if disabled else tk.NORMAL, disabledforeground="#7A879D",
-            anchor=anchor, justify=anchor,
+            anchor=anchor, justify=anchor, **btn_kwargs,
         )
         btn.pack(fill="both", expand=True)
-        self.overlay_items.append({
-            "holder": holder, "btn": btn, "title": title, "sub": sub,
+        entry = {
+            "holder": holder, "btn": btn, "title": title, "sub": effective_sub,
             "normal_bg": normal_bg, "active_bg": active_bg, "disabled": bool(disabled),
-        })
+        }
+        if callable(sub_fn):
+            entry["sub_fn"] = sub_fn
+        self.overlay_items.append(entry)
         return btn
 
+
+    def _cancel_pending_universal_osk(self) -> None:
+        self._pending_universal_osk_generation = int(getattr(self, "_pending_universal_osk_generation", 0)) + 1
+        self._pending_universal_osk_target = 0
+        after_id = getattr(self, "_pending_universal_osk_after_id", None)
+        self._pending_universal_osk_after_id = None
+        if after_id is not None:
+            try:
+                self.root.after_cancel(after_id)
+            except tk.TclError:
+                pass
+
     def _open_windows_osk(self) -> None:
-        """Open Windows' native touch keyboard for the currently focused app field."""
+        """Open the integrated controller virtual keyboard in foreground over the desktop/app.
+
+        If DS4Windows is currently ON, pause it for easy controller navigation in PC Mode
+        and automatically turn it back ON when closing the controller keyboard.
+        """
         if not IS_WINDOWS:
             self.feishin_error = self._t("Clavier Windows disponible uniquement sous Windows.")
             self._refresh_feishin_overlay()
             return
-        candidates = [
-            Path(os.environ.get("WINDIR", r"C:\Windows")) / "System32" / "osk.exe",
-            Path(os.environ.get("WINDIR", r"C:\Windows")) / "SysWOW64" / "osk.exe",
-        ]
-        executable = next((item for item in candidates if item.is_file()), None)
-        try:
-            if executable is None:
-                executable = Path(shutil.which("osk.exe") or "")
-            if not executable or not executable.is_file():
-                raise FileNotFoundError("Windows On-Screen Keyboard (osk.exe) was not found")
-            subprocess.Popen([str(executable)], close_fds=True, creationflags=NO_WINDOW_FLAGS)
-            log.info("Windows native On-Screen Keyboard opened from Quick Bar")
-        except Exception as exc:
-            log.exception("Could not open Windows native On-Screen Keyboard")
-            try:
-                messagebox.showwarning("JENNALZHub — Clavier", str(exc), parent=self.overlay_win if self._overlay_exists() else self.root)
-            except Exception:
-                pass
+        if self._closed or self._exiting_to_desktop or not self._overlay_exists():
+            return
+        if getattr(self, "_bluetooth_cycle_in_progress", False) or getattr(self, "_ds4windows_stopping", False):
+            log.info("Controller keyboard open ignored while DS4/Bluetooth transition is in progress")
+            return
+
+        own_hwnds = self._own_window_hwnds()
+        target = int(self.overlay_prev_fg or 0)
+        target = int(top_level_hwnd(target) or target) if target else 0
+        if not target or not _hwnd_is_valid(target) or target in own_hwnds:
+            fg = int(get_foreground_window() or 0)
+            cand = int(top_level_hwnd(fg) or fg) if fg else 0
+            target = cand if (cand and _hwnd_is_valid(cand) and cand not in own_hwnds) else 0
+
+        # Ignore only an actively open Feishin JSON draft window (never block user Notepad in PC Mode).
+        if target and self.feishin_editor_draft_path is not None:
+            feishin_hwnd = self._find_feishin_notepad_hwnd()
+            if feishin_hwnd and top_level_hwnd(feishin_hwnd) == target:
+                target = 0
+
+        ds4_pids = self._ds4windows_running_pids()
+        ds4_was_on = bool(ds4_pids or self._ds4windows_starting)
+        paused_exe = None
+        if ds4_was_on:
+            running_img = get_process_image_path(ds4_pids[0]) if ds4_pids else None
+            paused_exe = running_img or self.ds4windows_exe_path or _find_ds4windows_exe()
+            if paused_exe and not self.ds4windows_exe_path:
+                self.ds4windows_exe_path = paused_exe
+            self._ds4_paused_by_universal_osk = True
+            self._ds4_paused_by_universal_osk_exe = paused_exe
+        else:
+            self._ds4_paused_by_universal_osk = False
+            self._ds4_paused_by_universal_osk_exe = None
+
+        log.info(
+            "Opening controller virtual keyboard from Quick Bar: mode=%s target_hwnd=%s ds4_was_on=%s",
+            self._active_mode, target, ds4_was_on,
+        )
+        self._cancel_pending_universal_osk()
+        shield_gen = self._engage_closing_focus_shield()
+        self._close_overlay_without_focus_restore()
+        valid_target = int(top_level_hwnd(target) or target) if (target and _hwnd_is_valid(target)) else None
+        self._pending_universal_osk_target = valid_target or 0
+        generation = self._pending_universal_osk_generation
+
+        if ds4_was_on:
+            now = time.monotonic()
+            self._ds4_user_disabled = True
+            self._ds4_off_watchdog_gen = int(getattr(self, "_ds4_off_watchdog_gen", 0)) + 1
+            self._ds4_enforce_off_until = now + 22.0
+            self._ds4_toggle_lock_until = now + 3.0
+            # Only stop DS4Windows directly; NEVER reset Bluetooth when opening Controller Keyboard.
+            self._stop_ds4windows(only_if_managed=False, reason="controller keyboard pause")
+
+        self._restore_target_after_input_release(
+            valid_target,
+            use_focus_input=False,
+            after_callback=lambda gen=generation: self._show_universal_controller_keyboard(gen),
+            shield_gen=shield_gen,
+        )
+
+    def _show_universal_controller_keyboard(self, generation: int | None = None) -> None:
+        self._pending_universal_osk_after_id = None
+        if generation is not None and generation != self._pending_universal_osk_generation:
+            return
+        target = int(getattr(self, "_pending_universal_osk_target", 0) or 0)
+        self._pending_universal_osk_target = 0
+        if self._closed or self._exiting_to_desktop:
+            return
+        if target and _hwnd_is_valid(target):
+            wanted = int(top_level_hwnd(target) or target)
+            current = int(top_level_hwnd(get_foreground_window()) or get_foreground_window() or 0)
+            if current != wanted:
+                bring_hwnd_to_front(wanted)
+        else:
+            wanted = 0
+        self._show_json_osk(mode="universal", target_hwnd=wanted or None)
+
+    def _universal_osk_target_is_foreground(self) -> bool:
+        foreground = top_level_hwnd(get_foreground_window())
+        own = self._own_window_hwnds()
+        if foreground and foreground not in own:
+            return True
+        target = getattr(self, "json_osk_target_hwnd", None)
+        return bool(target and _hwnd_is_valid(target))
+
+    def _send_universal_osk_key(self, *, text: str | None = None, virtual_key: int | None = None,
+                                action_name: str = "character") -> bool:
+        """Send one key to whichever external window has foreground focus."""
+        if getattr(self, "json_osk_mode", "") != "universal":
+            return False
+        own = self._own_window_hwnds()
+        foreground = top_level_hwnd(get_foreground_window())
+        if not foreground or foreground in own:
+            target = getattr(self, "json_osk_target_hwnd", None)
+            if target and _hwnd_is_valid(target):
+                bring_hwnd_to_front(top_level_hwnd(target) or target)
+                time.sleep(0.04)
+                foreground = top_level_hwnd(get_foreground_window())
+        if not foreground or foreground in own:
+            self.json_osk_status = self._t("La fenêtre cible a perdu le focus. Ferme puis rouvre Clavier.")
+            self._draw_json_osk()
+            return False
+        sent = (
+            send_key_press(int(virtual_key), extra_info=JENNALZ_OSK_EXTRA_INFO)
+            if virtual_key is not None
+            else send_unicode_text(str(text or ""), extra_info=JENNALZ_OSK_EXTRA_INFO)
+        )
+        log.debug("Universal controller OSK action=%s, key=%r, VK=%s, sent=%s",
+                  action_name, text, virtual_key, sent)
+        if not sent:
+            self.json_osk_status = self._t("Windows n'a pas accepté la saisie. Vérifie le champ actif.")
+            self._draw_json_osk()
+        else:
+            self.json_osk_status = ""
+            self._draw_json_osk()
+        return bool(sent)
 
     def _show_overlay_main(self) -> None:
         """Build the compact 3-row Quick Bar (6 primary, 6 system, 6 PC actions)."""
@@ -7223,19 +10168,14 @@ exit 2
                 active_bg=active, width=width, compact=True, button_pady=8,
             )
 
-        # ROW 2 — six volume/brightness controls and readouts.
+        # ROW 2 — aligned 6-column system row (controls + readouts).
         system_row = tk.Frame(self.overlay_body, bg="#0D1424")
-        system_row.pack(anchor="center", pady=(3, 5))
+        self._prepare_overlay_button_row(system_row, 6, pady=(3, 5))
         self._add_overlay_button(
             system_row, "WIN −", "Volume −5%", lambda: self._change_windows_volume(-5),
             width=13, compact=True, button_pady=8,
         )
-        volume_label = tk.Label(
-            system_row, text=self._windows_volume_text(), bg="#131E33", fg=MINT,
-            font=("Segoe UI", 9, "bold"), width=10, padx=4, pady=9, anchor="center",
-        )
-        volume_label.pack(side="left", padx=3)
-        self.overlay_main_volume_label = volume_label
+        self.overlay_main_volume_label = self._add_overlay_stat_tile(system_row, self._windows_volume_text())
         self._add_overlay_button(
             system_row, "WIN +", "Volume +5%", lambda: self._change_windows_volume(5),
             width=13, compact=True, button_pady=8,
@@ -7247,20 +10187,17 @@ exit 2
             lambda: self._change_screen_brightness(-5), width=13, compact=True,
             button_pady=8, disabled=brightness_locked,
         )
-        brightness_label = tk.Label(
-            system_row, text="100% FIXE" if brightness_locked else f"LUM : {self.brightness_percent}%",
-            bg="#131E33", fg=MINT, font=("Segoe UI", 9, "bold"),
-            width=10, padx=4, pady=9, anchor="center",
+        self.overlay_brightness_label = self._add_overlay_stat_tile(
+            system_row,
+            self._t("100% FIXE") if brightness_locked else f"{self._t('LUM :')} {self.brightness_percent}%",
         )
-        brightness_label.pack(side="left", padx=3)
-        self.overlay_brightness_label = brightness_label
         self._add_overlay_button(
             system_row, "LUM +", "Verrouillé" if brightness_locked else "Luminosité +5%",
             lambda: self._change_screen_brightness(5), width=13, compact=True,
             button_pady=8, disabled=brightness_locked,
         )
 
-        # ROW 3 — power/close plus four PC tools, all on one row.
+        # ROW 3 — power/close plus four PC tools, all on one aligned grid row.
         action_row = tk.Frame(self.overlay_body, bg="#0D1424")
         self._prepare_overlay_button_row(action_row, 6 if self._active_mode == "pc" else 2, pady=(3, 5))
         self._add_overlay_button(
@@ -7282,6 +10219,7 @@ exit 2
                 normal_bg="#203B36" if ds4_status.startswith("ON") else "#26344D",
                 active_bg="#2E6657" if ds4_status.startswith("ON") else "#405D88",
                 width=17, compact=True, button_pady=8,
+                sub_fn=self._ds4windows_status_text,
             )
             self._add_overlay_button(
                 action_row, "CONFIG DS4", "Choisir DS4Windows.exe",
@@ -7299,18 +10237,7 @@ exit 2
                 compact=True, button_pady=8,
             )
 
-        screen_w = self.overlay_win.winfo_screenwidth() if self._overlay_exists() else 1440
-        screen_h = self.overlay_win.winfo_screenheight() if self._overlay_exists() else 900
-        # Three rows (6 / 6 / 6 in PC MODE) need enough vertical room for
-        # each button's two-line caption without clipping on high-DPI fonts.
-        # Keep the existing PC MODE dimensions exactly as they are. The
-        # Hub/TV/Console quick bar needs more vertical room: its title, hints,
-        # status line and three content rows otherwise push the bottom row
-        # below the visible Toplevel client area on common DPI settings.
-        desired_height = 420 if self._active_mode == "pc" else 440
-        if screen_h < 760:
-            desired_height = min(desired_height, screen_h - 30)
-        self._set_overlay_geometry(min(1440, screen_w - 24), desired_height)
+        self._set_overlay_geometry(1380, 460 if self._active_mode == "pc" else 470)
         self._highlight_overlay_btn()
 
     def _show_overlay_shutdown_confirm(self) -> None:
@@ -7319,38 +10246,42 @@ exit 2
         if not self._overlay_exists() or self.overlay_body is None:
             return
 
-        tk.Label(
-            self.overlay_body,
-            text=self._t("ÉTEINDRE LE PC ?"),
-            bg="#0D1424",
-            fg="#FF9EB0",
-            font=("Segoe UI", 13, "bold"),
-        ).pack(pady=(8, 2))
+        self._register_overlay_label(
+            tk.Label(
+                self.overlay_body,
+                text=self._t("ÉTEINDRE LE PC ?"),
+                bg="#0D1424",
+                fg="#FF9EB0",
+                font=("Segoe UI", self._f(13.5, 10), "bold"),
+            ),
+            "ÉTEINDRE LE PC ?",
+        ).pack(pady=(self._s(8), self._s(2)))
 
-        tk.Label(
-            self.overlay_body,
-            text=self._t("Toutes les applications ouvertes seront fermées avant l'arrêt."),
-            bg="#0D1424",
-            fg=MUTED,
-            font=("Segoe UI", 9),
-        ).pack(pady=(0, 10))
+        self._register_overlay_label(
+            tk.Label(
+                self.overlay_body,
+                text=self._t("Toutes les applications ouvertes seront fermées avant l'arrêt."),
+                bg="#0D1424",
+                fg=MUTED,
+                font=("Segoe UI", self._f(10, 8)),
+            ),
+            "Toutes les applications ouvertes seront fermées avant l'arrêt.",
+        ).pack(pady=(0, self._s(10)))
 
         row = tk.Frame(self.overlay_body, bg="#0D1424")
-        row.pack(pady=(2, 8))
+        self._prepare_overlay_button_row(row, 2, pady=(2, 8))
 
         self._add_overlay_button(
             row, "NON", "Annuler", self._show_overlay_main,
             width=17, compact=True, normal_bg="#232E42", active_bg="#384A69",
-            button_pady=9,
         )
         self._add_overlay_button(
             row, "OUI", "Éteindre le PC", self.execute_shutdown_pc,
             width=17, compact=True, normal_bg="#5E1D31", active_bg="#8F2A48",
-            button_pady=9,
         )
 
         self.overlay_selected = 0
-        self._set_overlay_geometry(940, 265)
+        self._set_overlay_geometry(960, 290)
         self._highlight_overlay_btn()
         if self.overlay_win is not None:
             self._raise_overlay(self.overlay_win, activate=True)
@@ -7396,22 +10327,22 @@ exit 2
 
     def _current_track_text(self) -> str:
         song = self.feishin_state.get("song") or {}
-        if not isinstance(song, dict):
-            return "Aucun morceau en lecture"
-        title = song.get("name") or song.get("title") or "Titre inconnu"
+        if not isinstance(song, dict) or not song:
+            return self._t("Aucun morceau en lecture")
+        title = song.get("name") or song.get("title") or self._t("Titre inconnu")
         status = str(self.feishin_state.get("status") or "stopped").upper()
         if not self.feishin_ready:
-            status = "DÉCONNECTÉ"
+            status = self._t("DÉCONNECTÉ")
         return f"{title}    ·    {status}"
 
     def _current_track_details(self) -> str:
         song = self.feishin_state.get("song") or {}
-        if not isinstance(song, dict):
-            return "Artiste inconnu  ·  Album inconnu  ·  Genre : indisponible"
-        artist = song.get("artistName") or song.get("artist") or "Artiste inconnu"
-        album = song.get("album") or song.get("albumName") or "Album inconnu"
+        if not isinstance(song, dict) or not song:
+            return f"{self._t('Artiste inconnu')}  ·  {self._t('Album inconnu')}  ·  Genre : {self._t('indisponible')}"
+        artist = song.get("artistName") or song.get("artist") or self._t("Artiste inconnu")
+        album = song.get("album") or song.get("albumName") or self._t("Album inconnu")
         genres = self._song_genres(song)
-        genre_text = ", ".join(genres) if genres else "non renseigné"
+        genre_text = ", ".join(genres) if genres else self._t("non renseigné")
         return f"{artist}   •   {album}   •   Genre : {genre_text}"
 
     def _estimated_feishin_position(self) -> float:
@@ -7424,23 +10355,25 @@ exit 2
         return max(0.0, position)
 
     def _show_overlay_music(self) -> None:
+        self._sync_feishin_config_from_disk()
         self.overlay_page = "music"
         self._clear_overlay_body()
         self._ensure_feishin_background()
         if not self._overlay_exists() or self.overlay_body is None:
             return
 
-        track_panel = tk.Frame(self.overlay_body, bg="#111C30", padx=16, pady=5)
-        track_panel.pack(fill="x", padx=12, pady=(0, 2))
+        _, _, _, _, music_work_w, _ = _get_monitor_metrics(self.overlay_win)
+        track_panel = tk.Frame(self.overlay_body, bg="#111C30", padx=self._s(16), pady=self._s(6))
+        track_panel.pack(fill="x", padx=self._s(12), pady=(0, self._s(3)))
         track = tk.Label(
             track_panel, text=self._current_track_text(), bg="#111C30", fg=TEXT,
-            font=("Segoe UI", 10, "bold"), anchor="w", justify="left",
+            font=("Segoe UI", self._f(11, 9), "bold"), anchor="w", justify="left",
         )
         track.pack(fill="x")
         self.overlay_track_label = track
         details = tk.Label(
             track_panel, text=self._current_track_details(), bg="#111C30", fg="#B7C7DF",
-            font=("Segoe UI", 8), anchor="w", justify="left",
+            font=("Segoe UI", self._f(9, 8)), anchor="w", justify="left",
         )
         details.pack(fill="x", pady=(1, 0))
         self.overlay_track_details_label = details
@@ -7454,10 +10387,10 @@ exit 2
         connection_label = tk.Label(
             self.overlay_body, text=connection_text, bg="#0D1424",
             fg=MINT if self.feishin_ready else "#F0B7A8",
-            font=("Segoe UI", 8, "bold"), anchor="w", padx=14,
-            wraplength=1220, justify="left",
+            font=("Segoe UI", self._f(9, 8), "bold"), anchor="w", padx=self._s(14),
+            wraplength=max(self._s(420), min(self._s(1240), music_work_w - self._s(80))), justify="left",
         )
-        connection_label.pack(fill="x", pady=(0, 2))
+        connection_label.pack(fill="x", pady=(0, self._s(2)))
         self.overlay_connection_label = connection_label
 
         progress = tk.Canvas(self.overlay_body, height=4, bg="#17243A", highlightthickness=0)
@@ -7519,14 +10452,8 @@ exit 2
         self._add_overlay_button(tools_row, "FERMER", "Fermer Feishin", self._close_feishin_from_music_bar,
                                  normal_bg="#422235", active_bg="#693453", **common_button)
 
-        # Keep the music page compact; sizing is bounded to the active display.
-        # Fit the Feishin panel to its real requested content height. The old
-        # 560px minimum left a large empty dark block below the five-button row.
-        music_screen_h = self.overlay_win.winfo_screenheight() if self._overlay_exists() else 900
-        self.overlay_win.update_idletasks()
-        music_requested_h = self.overlay_win.winfo_reqheight()
-        music_height = min(music_screen_h - 24, max(360, music_requested_h + 8))
-        self._set_overlay_geometry(1380, music_height)
+        # Use base dimensions so _set_overlay_geometry scales once without double-multiplying.
+        self._set_overlay_geometry(1380, 470)
         self._highlight_overlay_btn()
         self._refresh_feishin_overlay()
 
@@ -7681,20 +10608,29 @@ exit 2
         self._clear_overlay_body()
         if not self._overlay_exists() or self.overlay_body is None:
             return
-        tk.Label(self.overlay_body, text=title, bg="#0D1424", fg=TEXT,
-                 font=("Segoe UI", 11, "bold")).pack(pady=(8, 4))
-        tk.Label(self.overlay_body, text=text, bg="#0D1424", fg=MUTED,
-                 font=("Segoe UI", 9), justify="center", wraplength=860).pack(pady=(0, 12))
+        _, _, _, _, work_w, _ = _get_monitor_metrics(self.overlay_win)
+        wrap = max(self._s(320), min(self._s(880), work_w - self._s(96)))
+        self._register_overlay_label(
+            tk.Label(self.overlay_body, text=self._t(title), bg="#0D1424", fg=TEXT,
+                     font=("Segoe UI", self._f(12, 9), "bold"), wraplength=wrap),
+            title,
+        ).pack(pady=(self._s(8), self._s(4)))
+        self._register_overlay_label(
+            tk.Label(self.overlay_body, text=self._t(text), bg="#0D1424", fg=MUTED,
+                     font=("Segoe UI", self._f(10, 8)), justify="center", wraplength=wrap),
+            text,
+        ).pack(pady=(0, self._s(12)))
         row = tk.Frame(self.overlay_body, bg="#0D1424")
-        row.pack()
+        self._prepare_overlay_button_row(row, 2, pady=(2, 8))
         self._add_overlay_button(row, "Config", "JSON Feishin", self._open_feishin_config,
-                                 width=20, button_pady=13)
+                                 width=20)
         self._add_overlay_button(row, "Retour", "Musique", back_action or self._show_overlay_music,
-                                 width=20, button_pady=13, normal_bg="#232E42", active_bg="#384A69")
-        self._set_overlay_geometry(980, 270)
+                                 width=20, normal_bg="#232E42", active_bg="#384A69")
+        self._set_overlay_geometry(980, 300)
         self._highlight_overlay_btn()
 
     def _require_server_config(self) -> bool:
+        self._sync_feishin_config_from_disk()
         if self.subsonic.configured:
             return True
         self._show_overlay_notice(
@@ -7711,19 +10647,24 @@ exit 2
             return
 
         header_row = tk.Frame(self.overlay_body, bg="#0D1424")
-        header_row.pack(fill="x", padx=16, pady=(2, 6))
+        header_row.pack(fill="x", padx=self._s(16), pady=(self._s(2), self._s(6)))
         tk.Label(header_row, text=title, bg="#0D1424", fg=TEXT,
-                 font=("Segoe UI", 10, "bold"), anchor="w").pack(side="left")
+                 font=("Segoe UI", self._f(11, 9), "bold"), anchor="w").pack(side="left")
 
         search_var = tk.StringVar(value=self.overlay_browser_filter)
-        tk.Label(header_row, text="Filtre :", bg="#0D1424", fg=MUTED, font=("Segoe UI", 9, "bold")).pack(side="left", padx=(24, 6))
+        self._register_overlay_label(
+            tk.Label(header_row, text=self._t("Filtre :"), bg="#0D1424", fg=MUTED,
+                     font=("Segoe UI", self._f(10, 8), "bold")),
+            "Filtre :",
+        ).pack(side="left", padx=(self._s(24), self._s(6)))
         search_entry = tk.Entry(header_row, textvariable=search_var, bg="#17243A", fg=TEXT,
-                                insertbackground=TEXT, relief="flat", font=("Segoe UI", 9), width=30)
+                                insertbackground=TEXT, relief="flat",
+                                font=("Segoe UI", self._f(10, 8)), width=28)
         search_entry.pack(side="left")
 
         list_outer = tk.Frame(self.overlay_body, bg="#101A2E", padx=4, pady=4)
-        list_outer.pack(fill="both", expand=True, padx=16, pady=(0, 4))
-        canvas = tk.Canvas(list_outer, bg="#0D1424", highlightthickness=0, height=230)
+        list_outer.pack(fill="both", expand=True, padx=self._s(16), pady=(0, self._s(4)))
+        canvas = tk.Canvas(list_outer, bg="#0D1424", highlightthickness=0, height=self._s(220))
         scrollbar = tk.Scrollbar(list_outer, orient="vertical", command=canvas.yview,
                                  bg="#24334E", troughcolor="#0D1424", activebackground=ACCENT)
         canvas.configure(yscrollcommand=scrollbar.set)
@@ -7760,15 +10701,15 @@ exit 2
                     holder, text=label, anchor="w", justify="left",
                     command=lambda value=item: self._run_overlay_action(lambda: action(value)),
                     bg="#1E3352", fg=TEXT, activebackground="#2D4C7A", activeforeground="#FFFFFF",
-                    relief="flat", bd=0, padx=12, pady=6,
-                    font=("Segoe UI", 9, "bold"), takefocus=True,
+                    relief="flat", bd=0, padx=self._s(12), pady=self._s(6),
+                    font=("Segoe UI", self._f(10, 8), "bold"), takefocus=True,
                 )
                 btn.pack(fill="x")
                 self.overlay_items.append({"holder": holder, "btn": btn, "title": label, "sub": "",
                                            "normal_bg": "#1E3352", "active_bg": "#2D4C7A"})
             if not visible:
-                tk.Label(inner, text="Aucun élément correspondant", bg="#0D1424", fg=MUTED,
-                         font=("Segoe UI", 9)).pack(pady=14)
+                tk.Label(inner, text=self._t("Aucun élément correspondant"), bg="#0D1424", fg=MUTED,
+                         font=("Segoe UI", self._f(10, 8))).pack(pady=self._s(14))
             canvas.yview_moveto(0)
             self.overlay_items.extend(
                 item for item in footer_items
@@ -7780,16 +10721,16 @@ exit 2
         search_var.trace_add("write", render_filtered)
 
         footer = tk.Frame(self.overlay_body, bg="#0D1424")
-        footer.pack(pady=(6, 8))
+        self._prepare_overlay_button_row(footer, 2 if (add_load_more and load_more_command) else 1, pady=(4, 6))
         if add_load_more and load_more_command:
             self._add_overlay_button(footer, "CHARGER PLUS", "Suite", load_more_command,
-                                     width=18, compact=True, button_pady=11)
+                                     width=18, compact=True)
         self._add_overlay_button(footer, "RETOUR", "Musique", self._show_overlay_music,
-                                 width=18, compact=True, button_pady=11, normal_bg="#232E42", active_bg="#384A69")
+                                 width=18, compact=True, normal_bg="#232E42", active_bg="#384A69")
         footer_items.extend(self.overlay_items)
 
         render_filtered()
-        self._set_overlay_geometry(1160, 470)
+        self._set_overlay_geometry(1180, 480)
         self._highlight_overlay_btn()
 
     def _open_genres(self) -> None:
@@ -8049,8 +10990,10 @@ exit 2
         if play_sound:
             self._play_ui_sound("click")
         if self._overlay_exists():
+            self._cancel_overlay_focus_guard()
             win = self.overlay_win
             prev = self.overlay_prev_fg
+            shield_gen = self._engage_closing_focus_shield() if (not self._closed and not self._exiting_to_desktop) else None
             self.overlay_win = None
             self.overlay_prev_fg = None
             self.overlay_items.clear()
@@ -8067,24 +11010,31 @@ exit 2
             self.overlay_navigation_label = None
             self.overlay_language_button = None
             self.overlay_language_buttons = {}
+            self.overlay_fixed_labels = []
             try:
                 if win is not None:
                     win.destroy()
             except tk.TclError:
                 pass
+            self._sync_input_firewall_state()
             if not self._closed and not self._exiting_to_desktop:
+                target_to_restore = None
+                use_focus_input = False
+                fallback_cb = None
                 if self._active_mode == "pc":
                     # Return to the exact desktop/app window that was foreground
                     # before WinBar opened; never show the hidden main Hub here.
                     if prev and _hwnd_is_valid(prev):
-                        bring_hwnd_to_front(prev)
+                        target_to_restore = prev
                     else:
-                        try:
-                            desktop_hwnd = user32.FindWindowW("Progman", None) or user32.FindWindowW("Shell_TrayWnd", None)
-                            if desktop_hwnd:
-                                bring_hwnd_to_front(int(desktop_hwnd))
-                        except Exception:
-                            log.debug("Could not restore Windows desktop focus after WinBar", exc_info=True)
+                        def _desktop_fallback() -> None:
+                            try:
+                                desktop_hwnd = user32.FindWindowW("Progman", None) or user32.FindWindowW("Shell_TrayWnd", None)
+                                if desktop_hwnd:
+                                    bring_hwnd_to_front(int(desktop_hwnd))
+                            except Exception:
+                                log.debug("Could not restore Windows desktop focus after WinBar", exc_info=True)
+                        fallback_cb = _desktop_fallback
                 elif self.bluetooth_settings_active:
                     target = self._find_bluetooth_dialog_hwnd() or self.bluetooth_add_dialog_hwnd
                     if not target and prev and self._is_bluetooth_window(prev):
@@ -8092,31 +11042,47 @@ exit 2
                     if not target and not self.bluetooth_settings_hidden and not self._bt_add_dialog_seen:
                         target = self.bluetooth_settings_hwnd
                     if target and _hwnd_is_valid(target):
-                        bring_hwnd_to_front(target)
+                        target_to_restore = target
                     elif self.bluetooth_settings_hidden or self._bt_add_dialog_seen:
                         log.warning("WinBar closed but Add-device dialog HWND is unavailable; hidden Settings will not be restored")
                 elif prev and _hwnd_is_valid(prev):
-                    if self._active_mode == "tv":
-                        focus_hwnd_for_input(prev)
-                        log.debug("Kodi input focus restored after WinBar close (HWND=%s)", prev)
-                    else:
-                        bring_hwnd_to_front(prev)
+                    target_to_restore = prev
+                    use_focus_input = (self._active_mode == "tv")
                 else:
-                    pn = find_app_window(["playnite"])
-                    if pn:
-                        bring_hwnd_to_front(pn)
+                    if self._active_mode == "tv":
+                        kodi_hwnd = (
+                            find_window_by_pids_or_keywords(self._launch_target_pids, ["kodi", "xbmc"])
+                            or find_app_window(["kodi", "xbmc"])
+                        )
+                        if kodi_hwnd:
+                            target_to_restore = kodi_hwnd
+                            use_focus_input = True
+                        else:
+                            fallback_cb = self.show_hub
                     else:
-                        self.show_hub()
+                        pn = find_app_window(["playnite"])
+                        if pn:
+                            target_to_restore = pn
+                        else:
+                            fallback_cb = self.show_hub
+                self._restore_target_after_input_release(
+                    target_to_restore,
+                    use_focus_input=use_focus_input,
+                    fallback_callback=fallback_cb,
+                    shield_gen=shield_gen,
+                )
+            elif shield_gen is not None:
+                self._cancel_focus_shield()
             return
 
+        self.pad.sync_neutral_baseline()
+        self._dir_hold = 0
+        self._dir_repeat_at = time.monotonic() + 0.25
         self.overlay_prev_fg = top_level_hwnd(get_foreground_window())
-        # The Hub remains mapped behind Windows pairing UI. The quick bar is a
-        # separate, non-transient top-level so hiding a Settings owner cannot
-        # cascade to the WinBar itself.
         try:
-            # In PC MODE the main Hub must stay withdrawn; the detached Toplevel
-            # is the only JENNALZHub surface shown over the Windows desktop.
-            if self._active_mode != "pc":
+            # Only normalize root when on the main Hub; in TV/Console/PC modes keep
+            # Kodi/Playnite/Explorer untouched behind the detached JENNALZBar.
+            if self._active_mode == "hub":
                 if self.root.state() == "withdrawn":
                     self.root.deiconify()
                 if self.root.state() == "iconic":
@@ -8124,86 +11090,113 @@ exit 2
                 self.root.attributes("-topmost", False)
         except tk.TclError:
             log.debug("Could not normalize JENNALZHub host before opening WinBar", exc_info=True)
+
         win = tk.Toplevel(self.root)
         self.overlay_win = win
+        self._sync_input_firewall_state()
+        # Keep hidden until widgets + geometry are fully constructed (prevents blank/grey rectangle).
+        win.withdraw()
         self.overlay_items = []
         self.overlay_selected = 0
+        self.overlay_fixed_labels = []
         try:
             win.transient("")
         except tk.TclError:
             log.debug("Could not detach WinBar from Tk transient ownership", exc_info=True)
         win.overrideredirect(True)
-        win.configure(bg="#0D1424", cursor=("arrow" if self._is_pc_mode_desktop() else "none"))
+        win.configure(bg="#0D1424", cursor="none")
         win.attributes("-topmost", True)
 
-        # Keyboard navigation is enabled only on the JENNALZHub home screen.
-        # In PC/TV/Console, the WinBar is controller-driven and non-activating:
-        # keyboard input remains with Windows, Kodi or Playnite. The on-screen
-        # Fermer tile remains clickable with the mouse in every mode.
-        if self._active_mode == "hub":
-            for key, cb in (
-                ("<Left>", lambda _e: self._on_move(-1)),
-                ("<Right>", lambda _e: self._on_move(1)),
-                ("<Up>", lambda _e: self._on_move(-1)),
-                ("<Down>", lambda _e: self._on_move(1)),
-                ("<Return>", lambda _e: self._on_enter()),
-                ("<space>", lambda _e: self._on_enter()),
-                ("<Escape>", self._on_escape),
-                ("<o>", lambda _e: self.toggle_console_overlay()),
-                ("<O>", lambda _e: self.toggle_console_overlay()),
-            ):
-                win.bind(key, cb)
+        self._refresh_ui_scale(win)
+        _, _, _, _, work_w, _ = _get_monitor_metrics(win)
 
-        screen_width = win.winfo_screenwidth()
+        def _entry_typing(event=None) -> bool:
+            return isinstance(getattr(event, "widget", None), (tk.Entry, tk.Text))
+
+        def _overlay_dir(delta: int):
+            def handler(event=None):
+                if delta in (-1, 1) and _entry_typing(event):
+                    return None
+                self._handle_direction(delta)
+                return "break"
+            return handler
+
+        def _overlay_confirm(event=None):
+            if _entry_typing(event) and getattr(event, "keysym", "") == "space":
+                return None
+            self._handle_confirm()
+            return "break"
+
+        def _overlay_back(event=None):
+            self._handle_back()
+            return "break"
+
+        def _overlay_o_key(event=None):
+            if _entry_typing(event):
+                return None
+            self._on_global_o_hotkey()
+            return "break"
+
+        for key, cb in (
+            ("<Left>", _overlay_dir(-1)),
+            ("<Right>", _overlay_dir(1)),
+            ("<Up>", _overlay_dir(-2)),
+            ("<Down>", _overlay_dir(2)),
+            ("<Return>", _overlay_confirm),
+            ("<KP_Enter>", _overlay_confirm),
+            ("<space>", _overlay_confirm),
+            ("<Escape>", _overlay_back),
+            ("<o>", _overlay_o_key),
+            ("<O>", _overlay_o_key),
+        ):
+            win.bind(key, cb)
+
         top_bar = tk.Frame(win, bg="#0D1424")
-        top_bar.pack(fill="x", padx=14, pady=(8, 3))
+        top_bar.pack(fill="x", padx=self._s(16), pady=(self._s(10), self._s(4)))
         top_bar.grid_columnconfigure(0, weight=1, minsize=0)
         top_bar.grid_columnconfigure(1, weight=0)
         top_bar.grid_columnconfigure(2, weight=0)
         self.overlay_title_label = tk.Label(
-            top_bar, text=self._t("JENNALZHub  •  BARRE RAPIDE"), fg=TEXT, bg="#0D1424",
-            font=("Segoe UI", 8, "bold"), anchor="w", padx=0,
+            top_bar, text=self._t("JENNALZBar"), fg=TEXT, bg="#0D1424",
+            font=("Segoe UI", self._f(10.5, 9), "bold"), anchor="w", padx=0,
         )
-        self.overlay_title_label.grid(row=0, column=0, sticky="ew", padx=(0, 8))
+        self.overlay_title_label.grid(row=0, column=0, sticky="ew", padx=(0, self._s(8)))
         language_group = tk.Frame(top_bar, bg="#0D1424")
-        language_group.grid(row=0, column=1, padx=(2, 8), sticky="e")
+        language_group.grid(row=0, column=1, padx=(self._s(4), self._s(10)), sticky="e")
         self.overlay_language_buttons = {}
         for language_code, label in (("en", "EN"), ("fr", "FR")):
             button = tk.Button(
                 language_group, text=label,
                 command=lambda code=language_code: self._set_language(code),
                 bg="#1E3352", fg=TEXT, activebackground="#2D4C7A", activeforeground="#FFFFFF",
-                relief="flat", bd=0, padx=8, pady=3, font=("Segoe UI", 7, "bold"), takefocus=False,
-                highlightthickness=0, cursor="hand2", width=3,
+                relief="flat", bd=0, padx=self._s(10), pady=self._s(4),
+                font=("Segoe UI", self._f(9, 8), "bold"), takefocus=False,
+                highlightthickness=0, cursor="none", width=3,
             )
             button.pack(side="left", padx=2)
             self.overlay_language_buttons[language_code] = button
         self._refresh_overlay_language_controls()
-        close_hint = "PS / O : FERMER" if self._active_mode == "hub" else "PS / SOURIS : FERMER"
+        close_hint = "PS / O : FERMER"
         self.overlay_close_label = tk.Label(
             top_bar, text=self._t(close_hint),
-            fg=ACCENT, bg="#0D1424", font=("Segoe UI", 7, "bold"), anchor="e", padx=0,
+            fg=ACCENT, bg="#0D1424", font=("Segoe UI", self._f(9, 8), "bold"), anchor="e", padx=0,
         )
         self.overlay_close_label.grid(row=0, column=2, sticky="e")
-        navigation_hint = (
-            "← / → : DÉPLACER   •   ✕ : VALIDER"
-            if self._active_mode == "hub"
-            else "DUALSENSE : NAVIGUER   •   SOURIS : FERMER"
-        )
+        navigation_hint = "← / → : DÉPLACER   •   ✕ : VALIDER"
         self.overlay_navigation_label = tk.Label(
             win, text=self._t(navigation_hint),
-            fg=ACCENT, bg="#0D1424", font=("Segoe UI", 8, "bold"),
+            fg=ACCENT, bg="#0D1424", font=("Segoe UI", self._f(9.5, 8), "bold"),
         )
-        self.overlay_navigation_label.pack(fill="x", padx=16, pady=(0, 4))
+        self.overlay_navigation_label.pack(fill="x", padx=self._s(16), pady=(0, self._s(4)))
 
-        status_wrap = max(240, min(1080, screen_width - 220))
+        status_wrap = max(self._s(320), min(self._s(1280), work_w - self._s(80)))
         self.overlay_status_label = tk.Label(
             win, text=self._format_status_line(), fg=MUTED, bg="#0D1424",
-            font=("Segoe UI", 8, "bold"), anchor="w", justify="left", wraplength=status_wrap,
+            font=("Segoe UI", self._f(9.5, 8), "bold"), anchor="w", justify="left", wraplength=status_wrap,
         )
-        self.overlay_status_label.pack(fill="x", padx=20, pady=(0, 6))
+        self.overlay_status_label.pack(fill="x", padx=self._s(20), pady=(0, self._s(6)))
         self.overlay_body = tk.Frame(win, bg="#0D1424")
-        self.overlay_body.pack(fill="both", expand=True, padx=10, pady=(0, 8))
+        self.overlay_body.pack(fill="both", expand=True, padx=self._s(10), pady=(0, self._s(8)))
 
         if open_shutdown_confirm:
             self._show_overlay_shutdown_confirm()
@@ -8211,22 +11204,21 @@ exit 2
             self._show_bt_confirm_prompt()
         else:
             self._show_overlay_main()
+
         win.update_idletasks()
-        # In TV/Console, activate WinBar so Kodi/Playnite lose foreground focus
-        # while the user navigates it. This prevents the same physical DualSense
-        # directions from being processed by the app behind the overlay. In PC
-        # MODE keep the overlay non-activating so Windows retains keyboard focus.
-        activate_overlay = self._active_mode in ("hub", "tv", "console")
+        win.deiconify()
+        win.update_idletasks()
         log.info(
-            "WinBar input shield: mode=%s, activate=%s, previous_foreground=%s",
-            self._active_mode, activate_overlay, self.overlay_prev_fg,
+            "WinBar input shield: mode=%s, activate=True, previous_foreground=%s",
+            self._active_mode, self.overlay_prev_fg,
         )
-        self._raise_overlay(win, activate=activate_overlay)
-        win.after(
-            90,
-            lambda w=win, a=activate_overlay: self._raise_overlay(w, activate=a)
-            if w.winfo_exists() else None,
-        )
+        self._raise_overlay(win, activate=True)
+        try:
+            win.update()
+        except tk.TclError:
+            pass
+        win.after(90, lambda w=win: self._raise_overlay(w, activate=True) if w.winfo_exists() else None)
+        self._schedule_overlay_focus_guard(win, 120)
         self._fetch_statuses_async()
 
     def move_overlay(self, delta: int) -> None:
@@ -8305,15 +11297,15 @@ exit 2
 
     def _format_status_line(self) -> str:
         bat = get_battery_text()
-        pad = self.pad.device_name or "Manette absente"
+        pad = self.pad.device_name or self._t("Manette absente")
         if self.pad.controller_mapped:
             ps = "PS : SDL GUIDE"
         elif self.pad.ps_btn_idx is not None:
             ps = f"PS #{self.pad.ps_btn_idx}"
         else:
-            ps = "PS : non mappé"
-        music = "Feishin : OK" if self.feishin_ready else "Feishin : OFF"
-        ds4 = f"   •   DS4Windows : {self._ds4windows_status_text()}" if self._active_mode == "pc" else ""
+            ps = self._t("PS : non mappé")
+        music = self._t("Feishin : OK" if self.feishin_ready else "Feishin : OFF")
+        ds4 = f"   •   DS4Windows : {self._t(self._ds4windows_status_text())}" if self._active_mode == "pc" else ""
         return f"{bat}   •   Wi-Fi : {self.last_wifi}   •   BT : {self.last_bt}   •   {pad}   •   {ps}   •   {music}{ds4}"
 
     def _run_ps_async(self, script: str, callback=None) -> None:
@@ -8360,13 +11352,13 @@ exit 2
                 pass
         self.root.after(90, watch)
 
+
     def _fetch_statuses_async(self) -> None:
         try:
             self.last_wifi = "ON" if _windows_wifi_radio_is_on() else "OFF"
         except Exception:
             self.last_wifi = "N/A"
             log.exception("Could not read Wi-Fi radio state")
-
         if getattr(self, "_bt_manual_override_until", 0.0) > time.monotonic():
             if self.overlay_status_label is not None:
                 try:
@@ -8377,45 +11369,30 @@ exit 2
             if self.overlay_page == "bluetooth":
                 self._show_overlay_bluetooth()
             return
-
-        script = r"""
-$ErrorActionPreference = 'Stop'
-try {
-    Add-Type -AssemblyName System.Runtime.WindowsRuntime
-    [void][Windows.Devices.Radios.Radio, Windows.System.Devices, ContentType=WindowsRuntime]
-    function Wait-WinRtOperation {
-        param([Parameter(Mandatory = $true)] $Operation)
-        $resultType = $Operation.GetType().GenericTypeArguments[0]
-        $asTaskMethod = [System.WindowsRuntimeSystemExtensions].GetMethods() |
-            Where-Object {
-                $_.Name -eq 'AsTask' -and $_.IsGenericMethod -and
-                $_.GetParameters().Count -eq 1 -and
-                $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'
-            } | Select-Object -First 1
-        if ($null -eq $asTaskMethod) { throw 'Windows Runtime AsTask method was not found.' }
-        $task = $asTaskMethod.MakeGenericMethod($resultType).Invoke($null, @($Operation))
-        return $task.GetAwaiter().GetResult()
-    }
-    $radios = Wait-WinRtOperation -Operation ([Windows.Devices.Radios.Radio]::GetRadiosAsync())
-    $btRadios = @($radios | Where-Object { [string]$_.Kind -eq 'Bluetooth' })
-    if ($btRadios.Count -gt 0) {
-        $allOn = @($btRadios | Where-Object { [string]$_.State -ne 'On' }).Count -eq 0
-        Write-Output ('BT=' + $(if ($allOn) { 'ON' } else { 'OFF' }))
-    } else { Write-Output 'BT=UNKNOWN' }
-} catch { Write-Output 'BT=UNKNOWN' }
-"""
-
+        script = _build_bluetooth_winrt_script("status")
 
         def done(code: int, out: str) -> None:
             if self._closed or self._exiting_to_desktop:
                 return
             if getattr(self, "_bt_manual_override_until", 0.0) <= time.monotonic():
-                if code == 0 and out:
-                    for line in reversed(out.splitlines()):
-                        line = line.strip()
-                        if line.startswith("BT="):
-                            self.last_bt = line.split("=", 1)[1].strip()
-                            break
+                lines = [line.strip() for line in (out or "").splitlines() if line.strip()]
+                state_value = next((line.split("=", 1)[1].strip() for line in reversed(lines) if line.startswith("BT=")), None)
+                error_detail = next((line.split("=", 1)[1].strip() for line in reversed(lines) if line.startswith("BT_ERROR=")), "")
+                service_state = next((line.split("=", 1)[1].strip() for line in lines if line.startswith("BT_FALLBACK_SERVICE=")), "inconnu")
+                device_count = next((line.split("=", 1)[1].strip() for line in lines if line.startswith("BT_FALLBACK_DEVICES=")), "?")
+                if code == 0 and state_value in ("ON", "OFF"):
+                    self.last_bt = state_value
+                    if not self.feishin_error.startswith("Bluetooth non modifié"):
+                        self.feishin_error = ""
+                    log.debug("Bluetooth radio status refreshed: %s", state_value)
+                else:
+                    self.last_bt = "INDISPONIBLE"
+                    self.feishin_error = (
+                        f"Bluetooth non détecté par WinRT : {error_detail[:120]} "
+                        f"(bthserv={service_state}, périphériques={device_count})"
+                    )
+                    log.warning("Bluetooth status unavailable (code=%s): %s; bthserv=%s; devices=%s",
+                                code, error_detail or out, service_state, device_count)
             if self.overlay_status_label is not None:
                 try:
                     if self.overlay_status_label.winfo_exists():
@@ -8424,8 +11401,8 @@ try {
                     pass
             if self.overlay_page == "bluetooth":
                 self._show_overlay_bluetooth()
-
         self._run_ps_async(script, done)
+
 
     def _toggle_bluetooth_radio(self) -> None:
         if self._closed or self._exiting_to_desktop:
@@ -8435,84 +11412,81 @@ try {
             return
         turn_on = self.last_bt != "ON"
         target_state = "ON" if turn_on else "OFF"
-        winrt_state = "On" if turn_on else "Off"
-
         self.feishin_error = f"Changement Bluetooth ({target_state})…"
         self._refresh_feishin_overlay()
-
-        script = r"""
-$ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName System.Runtime.WindowsRuntime
-[void][Windows.Devices.Radios.Radio, Windows.System.Devices, ContentType=WindowsRuntime]
-
-function Wait-WinRtOperation {
-    param([Parameter(Mandatory = $true)] $Operation)
-    $resultType = $Operation.GetType().GenericTypeArguments[0]
-    $asTaskMethod = [System.WindowsRuntimeSystemExtensions].GetMethods() |
-        Where-Object {
-            $_.Name -eq 'AsTask' -and $_.IsGenericMethod -and
-            $_.GetParameters().Count -eq 1 -and
-            $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'
-        } | Select-Object -First 1
-    if ($null -eq $asTaskMethod) { throw 'Windows Runtime AsTask method was not found.' }
-    $task = $asTaskMethod.MakeGenericMethod($resultType).Invoke($null, @($Operation))
-    return $task.GetAwaiter().GetResult()
-}
-
-$access = Wait-WinRtOperation -Operation ([Windows.Devices.Radios.Radio]::RequestAccessAsync())
-if ([string]$access -ne 'Allowed') { throw ('Bluetooth radio access denied: ' + $access) }
-$radios = Wait-WinRtOperation -Operation ([Windows.Devices.Radios.Radio]::GetRadiosAsync())
-$btRadios = @($radios | Where-Object { [string]$_.Kind -eq 'Bluetooth' })
-if ($btRadios.Count -eq 0) { throw 'Windows did not report a Bluetooth radio.' }
-$desired = [Enum]::Parse([Windows.Devices.Radios.RadioState], '__DESIRED__')
-foreach ($radio in $btRadios) {
-    $result = Wait-WinRtOperation -Operation ($radio.SetStateAsync($desired))
-    if ([string]$result -ne 'Allowed') { throw ('Bluetooth SetStateAsync denied: ' + $result) }
-}
-$confirmed = $false
-for ($attempt = 0; $attempt -lt 16; $attempt++) {
-    Start-Sleep -Milliseconds 500
-    $current = Wait-WinRtOperation -Operation ([Windows.Devices.Radios.Radio]::GetRadiosAsync())
-    $currentBt = @($current | Where-Object { [string]$_.Kind -eq 'Bluetooth' })
-    if ($currentBt.Count -gt 0 -and @($currentBt | Where-Object { [string]$_.State -ne '__DESIRED__' }).Count -eq 0) {
-        $confirmed = $true
-        break
-    }
-}
-if (-not $confirmed) { throw ('Windows did not confirm Bluetooth state __DESIRED__ after 8 seconds.') }
-Write-Output 'OK=__OUTPUT__'
-""".replace('__DESIRED__', winrt_state).replace('__OUTPUT__', target_state)
-
+        log.info("Bluetooth radio toggle requested: target=%s, current=%s, mode=%s",
+                 target_state, self.last_bt, self._active_mode)
+        script = _build_bluetooth_winrt_script("set", target_state)
 
         def done(code: int, out: str) -> None:
             if self._closed or self._exiting_to_desktop:
                 return
-            ok_state = None
-            if out:
-                for line in reversed(out.splitlines()):
-                    line = line.strip()
-                    if line.startswith("OK="):
-                        ok_state = line.split("=", 1)[1].strip()
-                        break
-
+            lines = [line.strip() for line in (out or "").splitlines() if line.strip()]
+            ok_state = next((line.split("=", 1)[1].strip() for line in reversed(lines) if line.startswith("OK=")), None)
+            error_detail = next((line.split("=", 1)[1].strip() for line in reversed(lines) if line.startswith("BT_ERROR=")), "")
+            settings_required = any(line == "BT_SETTINGS_REQUIRED=1" for line in lines)
+            service_state = next((line.split("=", 1)[1].strip() for line in lines if line.startswith("BT_FALLBACK_SERVICE=")), "inconnu")
+            device_count = next((line.split("=", 1)[1].strip() for line in lines if line.startswith("BT_FALLBACK_DEVICES=")), "?")
             if code == 0 and ok_state in ("ON", "OFF"):
                 self.last_bt = ok_state
                 self._bt_manual_override_until = time.monotonic() + 2.5
                 self.feishin_error = ""
-                log.info("Bluetooth radio réellement réglée sur %s", ok_state)
+                log.info("Bluetooth radio confirmed by Windows: %s", ok_state)
             else:
-                msg = out.splitlines()[-1].strip() if out else f"code {code}"
-                self.feishin_error = f"BT non changé: {msg}"
-                log.warning("Échec changement radio Bluetooth: %s", out)
-                self._bt_manual_override_until = 0.0
-
+                self.last_bt = self.last_bt if self.last_bt in ("ON", "OFF") else "INDISPONIBLE"
+                detail = error_detail or (lines[-1] if lines else f"PowerShell exit code {code}")
+                if settings_required:
+                    self.feishin_error = (
+                        f"Bluetooth non modifié automatiquement : {detail[:120]}. "
+                        f"Service bthserv : {service_state} ; périphériques : {device_count}. "
+                        "Ouverture des paramètres Windows…"
+                    )
+                    log.error("Bluetooth WinRT toggle failed; fallback diagnostics service=%s devices=%s detail=%s",
+                              service_state, device_count, detail)
+                    self._bt_manual_override_until = time.monotonic() + 8.0
+                    self.root.after(120, self._open_windows_bluetooth_settings_fallback)
+                else:
+                    self.feishin_error = f"Bluetooth non modifié : {detail[:220]}"
+                    log.error("Bluetooth radio toggle failed (target=%s, code=%s): %s", target_state, code, detail)
+                    self._bt_manual_override_until = time.monotonic() + 2.5
             if self.overlay_status_label is not None and self.overlay_status_label.winfo_exists():
-                self.overlay_status_label.configure(text=self._format_status_line())
+                try:
+                    self.overlay_status_label.configure(text=self._format_status_line())
+                except tk.TclError:
+                    pass
             if self.overlay_page == "bluetooth":
                 self._show_overlay_bluetooth()
             self._refresh_feishin_overlay()
 
         self._run_ps_async(script, done)
+
+    def _open_windows_bluetooth_settings_fallback(self) -> None:
+        """Release JENNALZBar focus and open Windows Bluetooth Settings as an honest fallback."""
+        if self._closed or self._exiting_to_desktop:
+            return
+        try:
+            if self._overlay_exists():
+                self._close_overlay_without_focus_restore()
+            try:
+                os.startfile("ms-settings:bluetooth")
+            except Exception:
+                subprocess.Popen(
+                    ["explorer.exe", "ms-settings:bluetooth"],
+                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    creationflags=DETACHED_PROCESS_FLAGS | CREATE_NEW_PROCESS_GROUP_FLAGS | NO_WINDOW_FLAGS,
+                )
+            log.info("Opened Windows Bluetooth Settings fallback after an unconfirmed radio operation")
+        except Exception:
+            log.exception("Could not open Windows Bluetooth Settings fallback")
+            try:
+                self._show_messagebox(
+                    "warning",
+                    "JENNALZHub — Bluetooth",
+                    "Windows n'a pas confirmé le changement Bluetooth. Ouvre Paramètres > Bluetooth et appareils pour vérifier la radio.",
+                    parent=self.root,
+                )
+            except Exception:
+                log.exception("Could not show Bluetooth Settings fallback message")
 
     def _toggle_wifi(self) -> None:
         """Toggle Wi-Fi only when the dedicated Wi-Fi tile was deliberately activated."""
@@ -8559,7 +11533,8 @@ Write-Output 'OK=__OUTPUT__'
                 except tk.TclError:
                     pass
             try:
-                messagebox.showwarning(
+                self._show_messagebox(
+                    "warning",
                     "JENNALZHub — Wi-Fi",
                     f"Windows n'a pas pu changer l'état du Wi-Fi.\n\n{exc}",
                     parent=self.overlay_win if self._overlay_exists() else self.root,
@@ -8575,17 +11550,38 @@ Write-Output 'OK=__OUTPUT__'
         if not self._overlay_exists() or self.overlay_body is None:
             return
 
-        bt_state = self.last_bt if self.last_bt in ("ON", "OFF") else "..."
-        tk.Label(
-            self.overlay_body,
-            text=(f"BLUETOOTH ({bt_state}) — CONTROLLER" if self.language == "en"
-                  else f"BLUETOOTH ({bt_state}) — CONTRÔLE À LA MANETTE"),
-            bg="#0D1424", fg=MINT if bt_state == "ON" else "#F0B7A8",
-            font=("Segoe UI", 11, "bold"),
-        ).pack(pady=(6, 4))
-        tk.Label(
-            self.overlay_body,
-            text=(
+        bt_state = self.last_bt if self.last_bt in ("ON", "OFF", "INDISPONIBLE") else "..."
+        _, _, _, _, work_w, _ = _get_monitor_metrics(self.overlay_win)
+        self._register_overlay_label(
+            tk.Label(
+                self.overlay_body,
+                text=(f"BLUETOOTH ({bt_state}) — CONTROLLER" if self.language == "en"
+                      else f"BLUETOOTH ({bt_state}) — CONTRÔLE À LA MANETTE"),
+                bg="#0D1424", fg=MINT if bt_state == "ON" else "#F0B7A8",
+                font=("Segoe UI", self._f(12, 9), "bold"),
+            ),
+            lambda s=bt_state: (
+                f"BLUETOOTH ({s}) — CONTROLLER" if self.language == "en"
+                else f"BLUETOOTH ({s}) — CONTRÔLE À LA MANETTE"
+            ),
+        ).pack(pady=(self._s(6), self._s(4)))
+        self._register_overlay_label(
+            tk.Label(
+                self.overlay_body,
+                text=(
+                    ("BT ON / OFF: switch the Windows Bluetooth radio.\n"
+                     "ADD A DEVICE: open the native Windows pairing flow.\n"
+                     "CLOSE PAIRING: close the pairing dialog and return to JENNALZHub.")
+                    if self.language == "en" else
+                    ("BT ON / OFF : active ou coupe la radio Bluetooth directement.\n"
+                     "AJOUTER UN APPAREIL : ouvre directement le sélecteur Windows natif.\n"
+                     "FERMER L'AJOUT : ferme le dialogue et revient dans JENNALZHub.")
+                ),
+                bg="#0D1424", fg=MUTED,
+                font=("Segoe UI", self._f(10, 8)), justify="center",
+                wraplength=max(self._s(420), min(self._s(1080), work_w - self._s(120))),
+            ),
+            lambda: (
                 ("BT ON / OFF: switch the Windows Bluetooth radio.\n"
                  "ADD A DEVICE: open the native Windows pairing flow.\n"
                  "CLOSE PAIRING: close the pairing dialog and return to JENNALZHub.")
@@ -8594,42 +11590,39 @@ Write-Output 'OK=__OUTPUT__'
                  "AJOUTER UN APPAREIL : ouvre directement le sélecteur Windows natif.\n"
                  "FERMER L'AJOUT : ferme le dialogue et revient dans JENNALZHub.")
             ),
-            bg="#0D1424", fg=MUTED,
-            font=("Segoe UI", 9), justify="center",
-            wraplength=max(260, min(920, self.overlay_win.winfo_screenwidth() - 180)),
-        ).pack(padx=24, pady=(0, 12))
+        ).pack(padx=self._s(24), pady=(0, self._s(12)))
 
         row = tk.Frame(self.overlay_body, bg="#0D1424")
         self._prepare_overlay_button_row(row, 4, pady=(2, 8))
         self._add_overlay_button(
             row, "BT ON / OFF", f"{self._t('État :')} {bt_state}",
-            self._toggle_bluetooth_radio, width=17, compact=True, button_pady=9,
+            self._toggle_bluetooth_radio, width=17, compact=True,
             normal_bg="#18373D" if bt_state == "ON" else "#3C283A",
             active_bg="#255761" if bt_state == "ON" else "#68405E",
+            sub_fn=lambda s=bt_state: f"{self._t('État :')} {s}",
         )
         self._add_overlay_button(
             row, "AJOUTER", "Ajouter un appareil",
-            self.open_bluetooth_settings, width=17, compact=True, button_pady=9,
+            self.open_bluetooth_settings, width=17, compact=True,
         )
         self._add_overlay_button(
             row, "FERMER L'AJOUT", "Revenir à JENNALZHub",
-            self.close_bluetooth_settings, width=17, compact=True, button_pady=9,
+            self.close_bluetooth_settings, width=17, compact=True,
             normal_bg="#422235", active_bg="#693453",
         )
         self._add_overlay_button(
             row, "RETOUR", "Menu JENNALZHub",
-            self._show_overlay_main, width=17, compact=True, button_pady=9,
+            self._show_overlay_main, width=17, compact=True,
             normal_bg="#232E42", active_bg="#384A69",
         )
         self.overlay_selected = min(prev_selected, max(0, len(self.overlay_items) - 1))
-        # Extra height prevents the second line of Bluetooth captions from
-        # sitting on the bottom edge of the Toplevel on Windows scaling factors.
-        self._set_overlay_geometry(1240, 420)
+        self._set_overlay_geometry(1240, 440)
         self._highlight_overlay_btn()
 
     def _close_overlay_without_focus_restore(self) -> None:
         if not self._overlay_exists():
             return
+        self._cancel_overlay_focus_guard()
         win = self.overlay_win
         self.overlay_win = None
         self.overlay_prev_fg = None
@@ -8640,12 +11633,20 @@ Write-Output 'OK=__OUTPUT__'
         self.overlay_track_details_label = None
         self.overlay_connection_label = None
         self.overlay_main_volume_label = None
+        self.overlay_brightness_label = None
         self.overlay_progress = None
+        self.overlay_title_label = None
+        self.overlay_close_label = None
+        self.overlay_navigation_label = None
+        self.overlay_language_button = None
+        self.overlay_language_buttons = {}
+        self.overlay_fixed_labels = []
         try:
             if win is not None:
                 win.destroy()
         except tk.TclError:
             pass
+        self._sync_input_firewall_state()
 
     def _find_bluetooth_settings_window(self) -> int | None:
         """Trouve la fenêtre Paramètres Bluetooth sans prendre une autre fenêtre Settings."""
@@ -8715,6 +11716,7 @@ Write-Output 'OK=__OUTPUT__'
         except tk.TclError:
             pass
         self._bt_focus_after_id = None
+        self._sync_input_firewall_state()
 
     def _show_bluetooth_retry_notice(self, detail: str) -> None:
         if not self._overlay_exists():
@@ -9152,6 +12154,7 @@ exit 3
         self._bt_flow_generation += 1
         generation = self._bt_flow_generation
         self.bluetooth_settings_active = True
+        self._sync_input_firewall_state()
         self.bluetooth_settings_hwnd = None
         self.bluetooth_settings_pid = 0
         self._bt_direct_wizard_pid = 0
@@ -9343,6 +12346,8 @@ exit 3
     def _bring_hub_to_front_now(self) -> None:
         if self._closed or self._exiting_to_desktop or not self.root.winfo_exists():
             return
+        if self._json_osk_is_open() or self._ds4_picker_is_open() or self.feishin_editor_draft_path is not None:
+            return
         try:
             hwnd = top_level_hwnd(int(self.root.winfo_id()))
             if IS_WINDOWS and hwnd:
@@ -9378,6 +12383,7 @@ exit 3
             self._mode_focus_generation += 1
             self._active_mode = "hub"
             self._pc_mode_ready = False
+            self._sync_input_firewall_state()
             self.brightness_percent = 100
             hide_system_cursors()
             self._brightness_guard_wake.set()
@@ -9477,7 +12483,8 @@ exit 3
             self._active_mode = "hub"
             self.show_hub()
             try:
-                messagebox.showerror(
+                self._show_messagebox(
+                    "error",
                     "JENNALZHub — Démarrage impossible",
                     f"{app_name} n'a pas affiché de fenêtre. Vérifie que l'application est installée et qu'elle démarre correctement.",
                     parent=self.root,
@@ -9532,26 +12539,23 @@ exit 3
                 or (self._active_mode == "console" and "playnite" in foreground_title)
             )
             if target_owns_foreground:
-                # Kodi can create its render/input surface a little after the
-                # top-level window becomes foreground. Re-apply focus for a few
-                # startup intervals so the first controller swipe works without
-                # requiring a PS -> WinBar -> close round-trip. This does not
-                # inject keyboard/controller navigation and does not change the
-                # already-working Playnite path.
-                if self._active_mode == "tv" and attempt <= 5:
-                    focus_hwnd_for_input(target_root)
+                # Do NOT repeatedly call focus_hwnd_for_input while Kodi/Playnite
+                # already owns the foreground: churning AttachThreadInput/SetFocus
+                # during startup disrupts DirectInput/SDL controller acquisition.
+                # Still re-check silently during the first ~2.3s in case Kodi's
+                # splash window swaps to its real fullscreen render window.
+                if attempt <= 4:
                     self._schedule_mode_app_focus_retry(generation, attempt)
-                elif self._active_mode == "console" and attempt == 0:
-                    focus_hwnd_for_input(target_root)
-                log.info(
-                    "Mode app owns foreground; input focus verified (mode=%s, HWND=%s, PID=%s, attempt=%s)",
-                    self._active_mode, target_root, foreground_pid, attempt,
-                )
+                else:
+                    log.info(
+                        "Mode app owns foreground; native controller input active (mode=%s, HWND=%s, PID=%s, attempt=%s)",
+                        self._active_mode, target_root, foreground_pid, attempt,
+                    )
                 return
 
             hub_root = top_level_hwnd(int(self.root.winfo_id())) if self.root.winfo_exists() else None
             foreground_class = get_window_class(foreground).casefold() if foreground else ""
-            foreground_is_hub = bool(hub_root and foreground == hub_root) or "win hub" in foreground_title
+            foreground_is_hub = bool(hub_root and foreground == hub_root) or "win hub" in foreground_title or "jennalzhub" in foreground_title
             foreground_is_shell = foreground_class in (
                 "progman", "workerw", "shell_traywnd", "shell_secondarytraywnd", "applicationframewindow"
             )
@@ -9582,22 +12586,30 @@ exit 3
             return
         hide_windows_desktop()
         try:
-            self.launching_text = None
-            self.launching_subtext = "Chargement en cours…"
-            self.root.deiconify()
-            self.root.attributes("-topmost", False)
-            self.root.lower()
-            self.root.update_idletasks()
             app_hwnd = find_window_by_pids_or_keywords(self._launch_target_pids, self._mode_keywords)
             if app_hwnd:
-                # Bring the actual app window forward after lowering JENNALZHub and
-                # hiding Explorer. This ordering fixes Kodi starting visible but
-                # not receiving controller input until the first PS/WinBar cycle.
+                # Hand foreground + keyboard/DirectInput focus directly to Kodi/Playnite
+                # BEFORE withdrawing the fullscreen JENNALZHub host window.
                 focus_hwnd_for_input(top_level_hwnd(app_hwnd))
                 log.info(
                     "Native controller passthrough enabled with explicit input focus: mode=%s, HWND=%s; JENNALZHub reserves only PS for WinBar",
                     self._active_mode, top_level_hwnd(app_hwnd),
                 )
+            self.launching_text = None
+            self.launching_subtext = "Chargement en cours…"
+            try:
+                self.canvas.delete("all")
+            except tk.TclError:
+                pass
+            self.root.attributes("-topmost", False)
+            self.root.withdraw()
+            self.root.update_idletasks()
+            if IS_WINDOWS:
+                hub_hwnd = top_level_hwnd(int(self.root.winfo_id())) or int(self.root.winfo_id())
+                if hub_hwnd:
+                    user32.ShowWindow(wintypes.HWND(hub_hwnd), SW_HIDE)
+            if app_hwnd:
+                focus_hwnd_for_input(top_level_hwnd(app_hwnd))
             self._schedule_mode_app_focus_retry(self._mode_focus_generation, 0)
         except tk.TclError:
             pass
@@ -9645,6 +12657,7 @@ exit 3
                 win.destroy()
         except tk.TclError:
             pass
+        self._sync_input_firewall_state()
 
     def _open_kodi_config_file(self) -> None:
         self._close_kodi_error_prompt()
@@ -9656,7 +12669,8 @@ exit 3
             log.info("Opened JENNALZHub Kodi config: %s", WINHUB_CONFIG_PATH)
         except Exception as exc:
             log.exception("Could not open JENNALZHub Kodi config")
-            messagebox.showwarning(
+            self._show_messagebox(
+                "warning",
                 "JENNALZHub — Configuration Kodi",
                 f"Impossible d'ouvrir le fichier de configuration :\n{exc}\n\nChemin : {WINHUB_CONFIG_PATH}",
                 parent=self.root,
@@ -9668,6 +12682,9 @@ exit 3
         try:
             win = tk.Toplevel(self.root)
             self.kodi_error_win = win
+            self._sync_input_firewall_state()
+            self._refresh_ui_scale(self.root)
+            _, _, work_left, work_top, work_w, work_h = _get_monitor_metrics(self.root)
             win.title("JENNALZHub — Kodi introuvable")
             win.configure(bg="#0D1424")
             win.resizable(False, False)
@@ -9676,8 +12693,8 @@ exit 3
             win.protocol("WM_DELETE_WINDOW", self._close_kodi_error_prompt)
             tk.Label(
                 win, text="KODI INTROUVABLE", bg="#0D1424", fg="#F0B7A8",
-                font=("Segoe UI", 16, "bold"),
-            ).pack(padx=28, pady=(22, 8))
+                font=("Segoe UI", self._f(16, 12), "bold"),
+            ).pack(padx=self._s(28), pady=(self._s(22), self._s(8)))
             tk.Label(
                 win,
                 text=(
@@ -9686,37 +12703,39 @@ exit 3
                     "Tu peux renseigner le chemin complet de kodi.exe dans winhub_config.json\n"
                     "avec la clé kodi_exe, puis relancer la recherche."
                 ),
-                bg="#0D1424", fg=TEXT, justify="center", wraplength=560,
-                font=("Segoe UI", 10),
-            ).pack(padx=24, pady=(0, 8))
+                bg="#0D1424", fg=TEXT, justify="center", wraplength=min(self._s(600), work_w - 60),
+                font=("Segoe UI", self._f(10.5, 9)),
+            ).pack(padx=self._s(24), pady=(0, self._s(8)))
             if detail:
                 tk.Label(
                     win, text=detail[:260], bg="#0D1424", fg=MUTED,
-                    justify="center", wraplength=540, font=("Segoe UI", 8),
-                ).pack(padx=24, pady=(0, 10))
+                    justify="center", wraplength=min(self._s(580), work_w - 60),
+                    font=("Segoe UI", self._f(9, 8)),
+                ).pack(padx=self._s(24), pady=(0, self._s(10)))
             row = tk.Frame(win, bg="#0D1424")
-            row.pack(pady=(4, 20))
+            row.pack(pady=(self._s(4), self._s(20)))
+            btn_font = ("Segoe UI", self._f(9.5, 8), "bold")
             tk.Button(
                 row, text="RÉESSAYER KODI", command=lambda: self._retry_kodi_launch(),
                 bg="#18373D", fg=TEXT, activebackground="#255761", relief="flat",
-                padx=16, pady=10, font=("Segoe UI", 9, "bold"), takefocus=True,
-            ).pack(side="left", padx=5)
+                padx=self._s(16), pady=self._s(10), font=btn_font, takefocus=True,
+            ).pack(side="left", padx=self._s(5))
             tk.Button(
                 row, text="OUVRIR LA CONFIG", command=self._open_kodi_config_file,
                 bg="#1E3352", fg=TEXT, activebackground="#2D4C7A", relief="flat",
-                padx=16, pady=10, font=("Segoe UI", 9, "bold"), takefocus=True,
-            ).pack(side="left", padx=5)
+                padx=self._s(16), pady=self._s(10), font=btn_font, takefocus=True,
+            ).pack(side="left", padx=self._s(5))
             tk.Button(
                 row, text="FERMER", command=self._close_kodi_error_prompt,
                 bg="#3B283C", fg=TEXT, activebackground="#654066", relief="flat",
-                padx=16, pady=10, font=("Segoe UI", 9, "bold"), takefocus=True,
-            ).pack(side="left", padx=5)
+                padx=self._s(16), pady=self._s(10), font=btn_font, takefocus=True,
+            ).pack(side="left", padx=self._s(5))
             win.bind("<Escape>", lambda _event: self._close_kodi_error_prompt())
             win.update_idletasks()
-            width = max(600, win.winfo_reqwidth())
-            height = win.winfo_reqheight()
-            x = max(0, (win.winfo_screenwidth() - width) // 2)
-            y = max(0, (win.winfo_screenheight() - height) // 2)
+            width = min(work_w - 24, max(self._s(620), win.winfo_reqwidth()))
+            height = min(work_h - 24, win.winfo_reqheight())
+            x = work_left + max(0, (work_w - width) // 2)
+            y = work_top + max(0, (work_h - height) // 2)
             win.geometry(f"{width}x{height}+{x}+{y}")
             win.lift()
             win.focus_force()
@@ -9725,6 +12744,7 @@ exit 3
             log.warning("Kodi not found; non-blocking retry/config prompt displayed")
         except tk.TclError:
             self.kodi_error_win = None
+            self._sync_input_firewall_state()
             log.exception("Could not display Kodi missing prompt")
 
     def _retry_kodi_launch(self) -> None:
@@ -9767,9 +12787,15 @@ exit 3
     def _launch_mode_application(self, index: int) -> None:
         if self._closed or self._exiting_to_desktop or index not in (1, 2):
             return
+        if not self._ds4windows_is_running() and getattr(self.pad, "_hidapi_ps_enabled", False):
+            try:
+                self.pad.set_hidapi_ps_enabled(False)
+            except Exception:
+                log.debug("Could not reset SDL HIDAPI PS mode before mode launch", exc_info=True)
         self._mode_focus_generation += 1
         is_kodi = index == 1
         self._active_mode = "tv" if is_kodi else "console"
+        self._sync_input_firewall_state()
         hide_system_cursors()
         self._brightness_guard_wake.set()
         self._launch_started_at = time.monotonic()
@@ -9789,7 +12815,7 @@ exit 3
             fit_screen = False
             if not exe:
                 self._active_mode = "hub"
-                messagebox.showerror("JENNALZHub", f"{app_name} est introuvable.", parent=self.root)
+                self._show_messagebox("error", "JENNALZHub", f"{app_name} est introuvable.", parent=self.root)
                 return
 
         self.launching_text = app_name.upper()
@@ -9814,7 +12840,7 @@ exit 3
             if is_kodi and isinstance(exc, FileNotFoundError):
                 self._show_kodi_not_found_prompt(str(exc))
             else:
-                messagebox.showerror("JENNALZHub", str(exc), parent=self.root)
+                self._show_messagebox("error", "JENNALZHub", str(exc), parent=self.root)
 
     def _restore_hub_after_desktop_failure(self) -> None:
         """Keep the already-running Hub and timers alive if Explorer restore fails."""
@@ -9823,6 +12849,7 @@ exit 3
         self._pc_mode_transitioning = False
         self._pc_mode_ready = False
         self._active_mode = "hub"
+        self._sync_input_firewall_state()
         hide_system_cursors()
         self._brightness_guard_wake.set()
         self.launching_text = None
@@ -9844,7 +12871,8 @@ exit 3
         except tk.TclError:
             log.exception("Could not restore JENNALZHub after PC MODE failure")
         try:
-            messagebox.showwarning(
+            self._show_messagebox(
+                "warning",
                 "JENNALZHub — Bureau Windows indisponible",
                 "Windows n'a pas pu restaurer correctement le bureau et la barre des tâches.\n\n"
                 "JENNALZHub reste ouvert. Vérifie Explorer, puis sélectionne PC MODE pour réessayer.",
@@ -9894,7 +12922,7 @@ exit 3
         if self._pc_mode_transitioning:
             elapsed = time.monotonic() - self._pc_restore_started_at
             worker = self._pc_restore_thread
-            if elapsed >= 25.0:
+            if elapsed >= 12.0:
                 log.error(
                     "PC MODE Explorer worker timed out after %.1f seconds; restoring JENNALZHub",
                     elapsed,
@@ -9911,7 +12939,7 @@ exit 3
             self._schedule_pc_restore_poll(100)
 
     def _finish_open_desktop(self, ready: bool, dismissed: int = 0, generation: int | None = None) -> None:
-        """Finish Explorer restoration without terminating JENNALZHub in PC MODE."""
+        """Finish Explorer restore and remove the temporary PC MODE loading surface."""
         if generation is not None and generation != self._pc_restore_generation:
             log.debug("Ignoring stale PC MODE restore callback (generation=%s)", generation)
             return
@@ -9932,21 +12960,37 @@ exit 3
             self._restore_hub_after_desktop_failure()
             return
 
+        # Clear the visible preparation card before hiding the host. The host
+        # remains alive for JENNALZBar/controller polling, but must not cover
+        # Explorer after the worker has confirmed the desktop is ready.
         self.launching_text = None
-        self.launching_subtext = "Bureau Windows actif — PS / O ouvre la barre rapide"
+        self.launching_subtext = ""
         self._pc_mode_ready = True
         self._active_mode = "pc"
+        self._sync_input_firewall_state()
         restore_system_cursors()
         self._brightness_guard_wake.set()
         try:
+            self.canvas.delete("all")
             self.root.attributes("-topmost", False)
             self.root.withdraw()
+            self.root.update_idletasks()
+            if IS_WINDOWS:
+                hwnd = top_level_hwnd(int(self.root.winfo_id())) or int(self.root.winfo_id())
+                if hwnd:
+                    user32.ShowWindow(wintypes.HWND(hwnd), SW_HIDE)
+            log.info("PC MODE loading card cleared; JENNALZHub host withdrawn after Explorer-ready confirmation")
         except tk.TclError:
             log.exception("Could not hide the JENNALZHub host after restoring Explorer")
 
-        # Keep the pygame reader, keyboard hook, Tk event loop and Feishin
-        # connection alive. Only the large Aurora surface and background music
-        # are idle while the real Windows desktop is visible.
+        # A few short verification passes catch Tk/Win32 visibility races on
+        # fullscreen desktops. They never destroy the root or stop controller hooks.
+        for delay in (120, 420, 900):
+            try:
+                self.root.after(delay, lambda g=self._pc_restore_generation: self._enforce_pc_mode_host_hidden(g))
+            except tk.TclError:
+                break
+
         self._pause_background_music()
         if self.aurora_bg is not None:
             try:
@@ -9962,14 +13006,38 @@ exit 3
 
         self._install_global_o_hotkey()
         try:
-            _load_winhub_config()  # migrate any old automatic-start preference to OFF
-            log.info("DS4Windows remains OFF on PC MODE entry; user must explicitly press DS4 ON in WinBar")
+            _load_winhub_config()
+            log.info("DS4Windows remains OFF on PC MODE entry; user must explicitly press DS4 ON in JENNALZBar")
         except Exception:
             log.exception("Could not verify DS4Windows explicit-start-only preference")
         log.info(
-            "PC MODE ready: Explorer visible; JENNALZHub hidden but alive; controller polling=%s; DS4Windows=%s",
+            "PC MODE ready: Explorer visible; JENNALZHub host hidden; controller polling=%s; DS4Windows=%s",
             not self._closed, self._ds4windows_status_text(),
         )
+
+    def _enforce_pc_mode_host_hidden(self, generation: int) -> None:
+        """Short safety pass that keeps the temporary loading card off the desktop."""
+        if (self._closed or generation != self._pc_restore_generation or
+                self._active_mode != "pc" or not self._pc_mode_ready):
+            return
+        try:
+            self.launching_text = None
+            self.launching_subtext = ""
+            try:
+                self.canvas.delete("all")
+            except tk.TclError:
+                pass
+            self.root.attributes("-topmost", False)
+            if self.root.state() != "withdrawn" or self.root.winfo_viewable():
+                self.root.withdraw()
+            if IS_WINDOWS:
+                hwnd = top_level_hwnd(int(self.root.winfo_id())) or int(self.root.winfo_id())
+                if hwnd:
+                    user32.ShowWindow(wintypes.HWND(hwnd), SW_HIDE)
+            log.debug("PC MODE host visibility safety pass: state=%s viewable=%s",
+                      self.root.state(), self.root.winfo_viewable())
+        except tk.TclError:
+            log.debug("PC MODE host safety pass could not inspect Tk window", exc_info=True)
 
     def open_desktop(self) -> None:
         """Restore Explorer, then hide (not destroy) JENNALZHub so WinBar stays available."""
@@ -9994,8 +13062,12 @@ exit 3
             pass
         self._bt_focus_after_id = None
 
+        self._cancel_pending_universal_osk()
+        if self._json_osk_is_open() and getattr(self, "json_osk_mode", "") == "universal":
+            self._close_json_osk()
         if self._overlay_exists():
             self._close_overlay_without_focus_restore()
+        self._cancel_focus_shield()
 
         self.launching_text = "BUREAU WINDOWS"
         self.launching_subtext = "Préparation du bureau et de la barre des tâches…"
@@ -10113,6 +13185,7 @@ exit 3
                 self._brightness_guard_thread.join(timeout=1.5)
         except Exception:
             log.debug("Brightness guard join failed during shutdown", exc_info=True)
+        self._cancel_focus_shield()
         restore_system_cursors()
         self._uninstall_global_o_hotkey()
         try:
@@ -10158,43 +13231,49 @@ exit 3
                 tags="aurora_background",
             )
 
+        canvas_scale = max(0.75, min(2.20, min(w / 1920.0, h / 1080.0)))
+        ui = max(canvas_scale, min(float(getattr(self, "ui_scale", 1.0) or 1.0), canvas_scale * 1.25))
+
         if self.launching_text:
-            self.rounded(w / 2 - 280, h * 0.40, w / 2 + 280, h * 0.58, 22, PANEL, "#2E4061", 2)
-            c.create_text(w / 2, h * 0.47, text=self.launching_text, fill=TEXT, font=("Segoe UI", 26, "bold"))
-            c.create_text(w / 2, h * 0.535, text=self.launching_subtext or "Chargement en cours…", fill=MINT, font=("Segoe UI", 11, "bold"))
+            box_half_w = min(w * 0.42, 320 * ui)
+            self.rounded(w / 2 - box_half_w, h * 0.39, w / 2 + box_half_w, h * 0.59, 22, PANEL, "#2E4061", 2)
+            c.create_text(w / 2, h * 0.465, text=self._t(self.launching_text), fill=TEXT,
+                          font=("Segoe UI", max(18, int(26 * ui)), "bold"))
+            c.create_text(w / 2, h * 0.535, text=self._t(self.launching_subtext or "Chargement en cours…"), fill=MINT,
+                          font=("Segoe UI", max(10, int(12 * ui)), "bold"), width=max(240, int(box_half_w * 1.85)))
             return
 
         if self.brand_logo_photo is not None:
-            c.create_image(77, 59, image=self.brand_logo_photo)
+            c.create_image(77 * ui, 59 * ui, image=self.brand_logo_photo)
         else:
-            self.rounded(52, 34, 102, 84, 14, "#192640", "#2F4369")
-            c.create_text(77, 59, text="Z", fill=ACCENT, font=("Segoe UI", 20, "bold"))
-        c.create_text(118, 49, anchor="w", text="JENNALZHub", fill=TEXT, font=("Segoe UI", 18, "bold"))
-        c.create_text(119, 73, anchor="w", text="PC  •  TV  •  CONSOLE", fill=MUTED, font=("Segoe UI", 8, "bold"))
+            self.rounded(52 * ui, 34 * ui, 102 * ui, 84 * ui, 14 * ui, "#192640", "#2F4369")
+            c.create_text(77 * ui, 59 * ui, text="Z", fill=ACCENT, font=("Segoe UI", max(14, int(20 * ui)), "bold"))
+        c.create_text(118 * ui, 49 * ui, anchor="w", text="JENNALZHub", fill=TEXT, font=("Segoe UI", max(14, int(19 * ui)), "bold"))
+        c.create_text(119 * ui, 75 * ui, anchor="w", text="PC  •  TV  •  CONSOLE", fill=MUTED, font=("Segoe UI", max(8, int(9 * ui)), "bold"))
 
-        status_right = w - 52
-        c.create_text(status_right, 44, anchor="e", text=get_battery_text(), fill=MINT, font=("Segoe UI", 10, "bold"))
-        c.create_text(status_right, 65, anchor="e", text="DUALSENSE OK" if self.pad.device_name else "MANETTE OFF", fill=MUTED, font=("Segoe UI", 8, "bold"))
-        self.language_hitbox = (w - 240, 76, w - 24, 108)
-        c.create_text(status_right, 86, anchor="e", text=("LANGUAGE: EN" if self.language == "en" else "LANGUE: FR"),
-                      fill=ACCENT, font=("Segoe UI", 8, "bold"))
+        status_right = w - 52 * ui
+        c.create_text(status_right, 44 * ui, anchor="e", text=get_battery_text(), fill=MINT, font=("Segoe UI", max(9, int(11 * ui)), "bold"))
+        c.create_text(status_right, 67 * ui, anchor="e", text="DUALSENSE OK" if self.pad.device_name else "MANETTE OFF", fill=MUTED, font=("Segoe UI", max(8, int(9 * ui)), "bold"))
+        self.language_hitbox = (w - 260 * ui, 76 * ui, w - 24 * ui, 112 * ui)
+        c.create_text(status_right, 90 * ui, anchor="e", text=("LANGUAGE: EN" if self.language == "en" else "LANGUE: FR"),
+                      fill=ACCENT, font=("Segoe UI", max(8, int(9.5 * ui)), "bold"))
 
-        title_y = h * 0.24
+        title_y = h * 0.235
         c.create_text(w / 2 + 1, title_y + 2, text=self._t("Choisir un mode"), fill="#07111F",
-                      font=("Segoe UI", 28, "bold"))
+                      font=("Segoe UI", max(20, int(29 * ui)), "bold"))
         c.create_text(w / 2, title_y, text=self._t("Choisir un mode"), fill=TEXT,
-                      font=("Segoe UI", 28, "bold"))
-        c.create_text(w / 2 + 1, title_y + 42, text=self._t("Navigation manette & clavier"), fill="#07111F",
-                      font=("Segoe UI", 11))
-        c.create_text(w / 2, title_y + 40, text=self._t("Navigation manette & clavier"), fill=MUTED,
-                      font=("Segoe UI", 11))
+                      font=("Segoe UI", max(20, int(29 * ui)), "bold"))
+        c.create_text(w / 2 + 1, title_y + 44 * ui, text=self._t("Navigation manette & clavier"), fill="#07111F",
+                      font=("Segoe UI", max(10, int(12 * ui))))
+        c.create_text(w / 2, title_y + 42 * ui, text=self._t("Navigation manette & clavier"), fill=MUTED,
+                      font=("Segoe UI", max(10, int(12 * ui))))
 
-        gap = 22
-        card_w = min(365, (w - 110 - 2 * gap) / 3)
-        card_h = min(345, h * 0.44)
+        gap = 22 * ui
+        card_w = min(375 * ui, (w - 96 * ui - 2 * gap) / 3)
+        card_h = min(355 * ui, h * 0.455)
         total = 3 * card_w + 2 * gap
         x0 = (w - total) / 2
-        y0 = h * 0.39
+        y0 = h * 0.385
 
         modes = [
             {
@@ -10225,30 +13304,32 @@ exit 3
             outline = m["col"] if active else "#223047"
             self.rounded(x1, y0, x2, y2, 22, fill, outline, 2 if active else 1)
 
-            c.create_text(x1 + 26, y0 + 32, anchor="w", text=self._t(m["tag"]),
-                          fill=m["col"] if active else MUTED, font=("Segoe UI", 8, "bold"))
-            c.create_text(x2 - 24, y0 + 32, anchor="e", text=f"0{i + 1}",
-                          fill="#7F8FA8", font=("Segoe UI", 9, "bold"))
+            c.create_text(x1 + 26 * ui, y0 + 32 * ui, anchor="w", text=self._t(m["tag"]),
+                          fill=m["col"] if active else MUTED, font=("Segoe UI", max(8, int(9 * ui)), "bold"))
+            c.create_text(x2 - 24 * ui, y0 + 32 * ui, anchor="e", text=f"0{i + 1}",
+                          fill="#7F8FA8", font=("Segoe UI", max(8, int(9.5 * ui)), "bold"))
 
-            cy = y0 + card_h * 0.40
-            c.create_oval((x1 + x2) / 2 - 46, cy - 46, (x1 + x2) / 2 + 46, cy + 46,
-                          fill="#0C1424", outline=m["col"] if active else "#27354D", width=1)
-            c.create_text((x1 + x2) / 2, cy, text=m["symbol"], fill=TEXT, font=("Segoe UI Symbol", 40, "bold"))
+            cy = y0 + card_h * 0.38
+            c.create_oval((x1 + x2) / 2 - 44 * ui, cy - 44 * ui, (x1 + x2) / 2 + 44 * ui, cy + 44 * ui,
+                          fill="#0C1424", outline=m["col"] if active else "#27354D", width=max(1, int(ui)))
+            c.create_text((x1 + x2) / 2, cy, text=m["symbol"], fill=TEXT, font=("Segoe UI Symbol", max(20, int(38 * ui)), "bold"))
 
-            c.create_text((x1 + x2) / 2, y0 + card_h * 0.68, text=self._t(m["title"]), fill=TEXT, font=("Segoe UI", 16, "bold"))
-            c.create_text((x1 + x2) / 2, y0 + card_h * 0.68 + 28, text=self._t(m["sub"]), fill="#D8E1F0", font=("Segoe UI", 10, "bold"))
-            c.create_text((x1 + x2) / 2, y0 + card_h * 0.68 + 51, text=self._t(m["desc"]), fill=MUTED, font=("Segoe UI", 8))
+            c.create_text((x1 + x2) / 2, y0 + card_h * 0.65, text=self._t(m["title"]), fill=TEXT, font=("Segoe UI", max(12, int(16.5 * ui)), "bold"))
+            c.create_text((x1 + x2) / 2, y0 + card_h * 0.65 + 27 * ui, text=self._t(m["sub"]), fill="#D8E1F0",
+                          font=("Segoe UI", max(9, int(10.5 * ui)), "bold"), width=max(120, int(card_w - 28 * ui)))
+            c.create_text((x1 + x2) / 2, y0 + card_h * 0.65 + 50 * ui, text=self._t(m["desc"]), fill=MUTED,
+                          font=("Segoe UI", max(8, int(9 * ui))), width=max(120, int(card_w - 28 * ui)), justify="center")
 
             if active:
-                self.rounded(x1 + 34, y2 - 45, x2 - 34, y2 - 17, 11, "#0C1424", m["col"], 1)
-                c.create_text((x1 + x2) / 2, y2 - 31, text=f"✕  {self._t(m['act'])}", fill=m["col"], font=("Segoe UI", 8, "bold"))
+                self.rounded(x1 + 32 * ui, y2 - 46 * ui, x2 - 32 * ui, y2 - 16 * ui, 11 * ui, "#0C1424", m["col"], 1)
+                c.create_text((x1 + x2) / 2, y2 - 31 * ui, text=f"✕  {self._t(m['act'])}", fill=m["col"], font=("Segoe UI", max(8, int(9.5 * ui)), "bold"))
 
         c.create_text(
-            w / 2, h - 34,
-            text=("← / → / ↑ / ↓ or Stick / D-Pad: Navigate   •   ✕ / Enter: Select   •   M: Music ON/OFF   •   PS / O: Quick Bar (PC / TV / CONSOLE)   •   PC MODE: Windows desktop"
+            w / 2, h - 34 * ui,
+            text=("← / → / ↑ / ↓ or Stick / D-Pad: Navigate   •   ✕ / Enter: Select   •   O: Quick Bar (PC / TV / CONSOLE)   •   PC MODE: Windows desktop"
                   if self.language == "en" else
-                  "← / → / ↑ / ↓ ou Stick / Croix directionnelle  :  Naviguer     •     ✕ / Entrée  :  Valider     •     M  :  Musique ON/OFF     •     PS / O  :  Barre rapide (PC / TV / CONSOLE)     •     PC MODE  :  Bureau Windows"),
-            fill="#70809C", font=("Segoe UI", 8, "bold"),
+                  "← / → / ↑ / ↓ ou Stick / Croix directionnelle : Naviguer   •   ✕ / Entrée : Valider   •   O : JENNALZBar (PC / TV / CONSOLE)   •   PC MODE : Bureau Windows"),
+            fill="#70809C", font=("Segoe UI", max(8, int(9 * ui)), "bold"), width=max(320, int(w - 80 * ui)), justify="center",
         )
 
     def _is_pc_mode_desktop(self) -> bool:
@@ -10317,15 +13398,17 @@ exit 3
         self._brightness_guard_wake.set()
 
     def _sync_mode_presentation(self) -> None:
-        """Apply cursor visibility and wake the brightness guard after mode changes."""
+        """Apply cursor visibility, mouse-lock sync, and wake brightness guard after mode changes."""
         if self._closed or self._exiting_to_desktop:
             return
-        mode_key = "pc" if self._is_pc_mode_desktop() else "immersive"
-        cursor_name = "arrow" if mode_key == "pc" else "none"
+        self._sync_input_firewall_state()
+        mouse_locked = bool(getattr(self, "_mouse_lock_active", False))
+        mode_key = "immersive" if (mouse_locked or not self._is_pc_mode_desktop()) else "pc"
+        cursor_name = "none" if mode_key == "immersive" else "arrow"
         try:
-            self.root.configure(cursor=cursor_name)
+            self.root.configure(cursor="none" if self._active_mode != "pc" else cursor_name)
             if self._overlay_exists() and self.overlay_win is not None:
-                self.overlay_win.configure(cursor=cursor_name)
+                self.overlay_win.configure(cursor="none")
         except tk.TclError:
             pass
 
@@ -10343,7 +13426,7 @@ exit 3
             hide_system_cursors()
 
         try:
-            self._presentation_after_id = self.root.after(500, self._sync_mode_presentation)
+            self._presentation_after_id = self.root.after(250, self._sync_mode_presentation)
         except tk.TclError:
             self._presentation_after_id = None
 
@@ -10447,6 +13530,129 @@ exit 3
                     self._play_ui_sound("swipe")
                     self.draw()
                 return
+
+
+def _get_monitor_metrics(widget: tk.Misc | None = None) -> tuple[int, int, int, int, int, int]:
+    """Return (mon_w, mon_h, work_left, work_top, work_w, work_h) for widget's active monitor."""
+    sw, sh = 1920, 1080
+    if widget is not None:
+        try:
+            sw = max(640, int(widget.winfo_screenwidth()))
+            sh = max(480, int(widget.winfo_screenheight()))
+        except Exception:
+            sw, sh = 1920, 1080
+    mon_w, mon_h = sw, sh
+    work_left, work_top, work_right, work_bottom = 0, 0, sw, sh
+
+    if IS_WINDOWS:
+        obtained = False
+        try:
+            class _MON_RECT(ctypes.Structure):
+                _fields_ = [("left", wintypes.LONG), ("top", wintypes.LONG),
+                            ("right", wintypes.LONG), ("bottom", wintypes.LONG)]
+
+            class _MON_INFO(ctypes.Structure):
+                _fields_ = [("cbSize", wintypes.DWORD),
+                            ("rcMonitor", _MON_RECT),
+                            ("rcWork", _MON_RECT),
+                            ("dwFlags", wintypes.DWORD)]
+
+            hwnd = int(widget.winfo_id()) if widget is not None else 0
+            if not hwnd:
+                hwnd = int(get_foreground_window() or 0)
+            monitor = None
+            if hwnd:
+                user32.MonitorFromWindow.argtypes = [wintypes.HWND, wintypes.DWORD]
+                user32.MonitorFromWindow.restype = ctypes.c_void_p
+                monitor = user32.MonitorFromWindow(wintypes.HWND(hwnd), 2)
+            if monitor:
+                user32.GetMonitorInfoW.argtypes = [ctypes.c_void_p, ctypes.POINTER(_MON_INFO)]
+                user32.GetMonitorInfoW.restype = wintypes.BOOL
+                info = _MON_INFO()
+                info.cbSize = ctypes.sizeof(_MON_INFO)
+                if user32.GetMonitorInfoW(monitor, ctypes.byref(info)):
+                    mon_w = max(640, int(info.rcMonitor.right - info.rcMonitor.left))
+                    mon_h = max(480, int(info.rcMonitor.bottom - info.rcMonitor.top))
+                    work_left = int(info.rcWork.left)
+                    work_top = int(info.rcWork.top)
+                    work_right = int(info.rcWork.right)
+                    work_bottom = int(info.rcWork.bottom)
+                    obtained = True
+        except Exception:
+            log.debug("MonitorFromWindow/GetMonitorInfoW unavailable; falling back", exc_info=True)
+
+        if not obtained:
+            try:
+                class _WORK_RECT(ctypes.Structure):
+                    _fields_ = [("left", wintypes.LONG), ("top", wintypes.LONG),
+                                ("right", wintypes.LONG), ("bottom", wintypes.LONG)]
+                rect = _WORK_RECT()
+                if user32.SystemParametersInfoW(0x0030, 0, ctypes.byref(rect), 0):
+                    work_left = int(rect.left)
+                    work_top = int(rect.top)
+                    work_right = int(rect.right)
+                    work_bottom = int(rect.bottom)
+            except Exception:
+                pass
+
+    work_w = max(480, work_right - work_left)
+    work_h = max(360, work_bottom - work_top)
+    return mon_w, mon_h, work_left, work_top, work_w, work_h
+
+
+def _compute_ui_scale_for_metrics(
+    mon_w: int, mon_h: int, work_w: int, work_h: int, dpi: int = 96,
+) -> float:
+    """Compute balanced MEDIUM UI scale across laptops, desktops, and TVs on Windows."""
+    mon_w = max(640, int(mon_w))
+    mon_h = max(480, int(mon_h))
+    work_w = max(480, int(work_w))
+    work_h = max(360, int(work_h))
+    dpi = max(96, int(dpi or 96))
+
+    # Per-Monitor DPI awareness gives real pixel dimensions, so base scaling on
+    # physical monitor size to keep the Quick Bar (~69% width, ~41% height) medium
+    # and consistent across 768p/1080p/1600p laptops (100-150% DPI) and 1440p/4K TVs.
+    res_factor = min(mon_w / 1920.0, mon_h / 1080.0)
+    desired = res_factor * 0.96
+    if mon_w < 1920 and dpi > 96:
+        desired = max(desired, min(res_factor * 1.08, 0.92))
+
+    max_fit_w = max(0.72, (work_w * 0.84) / 1380.0)
+    max_fit_h = max(0.72, (work_h * 0.62) / 480.0)
+    scale = min(desired, max_fit_w, max_fit_h)
+    return round(max(0.74, min(2.20, scale)), 4)
+
+
+def _calculate_ui_scale(root: tk.Misc | None = None) -> tuple[float, int, int, int]:
+    """Read monitor metrics & Windows DPI and compute an adaptive, fit-safe UI scale."""
+    mon_w, mon_h, _wl, _wt, work_w, work_h = _get_monitor_metrics(root)
+    dpi = 96
+    if IS_WINDOWS and root is not None:
+        try:
+            hwnd = int(root.winfo_id())
+            get_dpi_for_window = getattr(user32, "GetDpiForWindow", None)
+            if get_dpi_for_window and hwnd:
+                get_dpi_for_window.argtypes = [wintypes.HWND]
+                get_dpi_for_window.restype = wintypes.UINT
+                dpi = int(get_dpi_for_window(wintypes.HWND(hwnd))) or 96
+        except Exception:
+            log.debug("Could not read monitor DPI for UI scaling", exc_info=True)
+        if dpi == 96:
+            try:
+                hwnd = int(root.winfo_id())
+                monitor = user32.MonitorFromWindow(wintypes.HWND(hwnd), 2) if hwnd else None
+                if monitor:
+                    dpi_x = wintypes.UINT(96)
+                    dpi_y = wintypes.UINT(96)
+                    if ctypes.windll.shcore.GetDpiForMonitor(monitor, 0, ctypes.byref(dpi_x), ctypes.byref(dpi_y)) == 0:
+                        dpi = int(dpi_x.value) or 96
+            except Exception:
+                pass
+    scale = _compute_ui_scale_for_metrics(mon_w, mon_h, work_w, work_h, dpi)
+    log.info("UI scaling detected: monitor=%sx%s, work=%sx%s, dpi=%s, scale=%.3f",
+             mon_w, mon_h, work_w, work_h, dpi, scale)
+    return scale, mon_w, mon_h, dpi
 
 
 def set_dpi_awareness() -> None:
