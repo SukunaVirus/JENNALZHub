@@ -14,6 +14,16 @@ Compatible with Windows 10 and Windows 11.
 
 ---
 
+## Support the Project
+
+JENNALZHub is free and open-source software.
+
+If you enjoy using the project and would like to support future development, you can donate through PayPal.
+
+[![Donate via PayPal](https://img.shields.io/badge/Donate-PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.me/kajapriyankugan)
+
+---
+
 ## Screenshots
 
 ### Home Page — PC MODE, TV MODE & CONSOLE MODE
@@ -467,18 +477,6 @@ Set-ExecutionPolicy -Scope Process Bypass
 ```
 
 The build process is intended to produce the packaged Windows application and its distribution archives.
-
----
-
-## Support the Project
-
-JENNALZHub is free and open-source software.
-
-If you enjoy using the project and would like to support future development, you can donate through PayPal.
-
-[![Donate via PayPal](https://img.shields.io/badge/Donate-PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.me/kajapriyankugan)
-
----
 
 ## License
 
