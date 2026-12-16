@@ -1,10 +1,11 @@
-# JENNALZHub
+<h1 align="left">
+  <img src="assets/brand/JENNALZHub_logo.png" alt="JENNALZHub Logo" height="50" align="absmiddle">
+  JENNALZHub
+</h1>
 
-**Your PC. Your Console. Your Media.**
-
-![JENNALZHub Banner](assets/brand/JENNALZHub_banner.png)
-
-![JENNALZHub Logo](assets/brand/JENNALZHub_logo.png)
+<p align="center">
+  <img src="assets/brand/JENNALZHub_banner.png" alt="JENNALZHub Banner" width="100%">
+</p>
 
 JENNALZHub is a controller-first Windows shell and hub bringing together **PC MODE**, **TV MODE**, and **CONSOLE MODE** in one fullscreen interface.
 
