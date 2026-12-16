@@ -1,6 +1,6 @@
-![JENNALZHub Banner](JENNALZHub_banner.png)
+![JENNALZHub Banner](assets/brand/JENNALZHub_banner.png)
 
-![JENNALZHub Logo](JENNALZHub_logo.png)
+![JENNALZHub Logo](assets/brand/JENNALZHub_logo.png)
 
 **JENNALZHub** is a controller-first Windows shell and hub bringing together **PC Mode**, **TV Mode**, and **Console Mode**.
 
